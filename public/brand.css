@@ -1,0 +1,237 @@
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:DM;src:url(dm.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{color-scheme:light;--ink:#0b1128;--sub:#57647c;--line:#dee5f0;--panel:white;--field:#f7f9fc;--bg:#f8faff;--blue:#0b4dff;--mint:#1750ff;--shadow:0 4px 12px #18366f07}
+body{background:linear-gradient(#fff,#f6f9ff 790px,#f6f9ff);font:500 1rem/1.5 DM,Arial,sans-serif;color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:DM,Arial,sans-serif;letter-spacing:-.045em;font-weight:850}
+h1{font-family:Archivo;font-weight:400;letter-spacing:-.06em}
+.bar,main,footer,.tapeInner{width:min(1200px,91%);margin:auto}
+header{background:var(--panel);position:relative;z-index:12}
+.bar{height:78px}
+.brand{font:400 1.64rem/1 Archivo;letter-spacing:-.073em;gap:11px}
+.brand:hover{color:var(--ink);filter:none}
+.blue{color:var(--blue)}
+.face{width:37px;height:36px;background:#104dff;display:block;border-radius:10px;transform:rotate(-10deg);position:relative;box-shadow:inset 0 -3px #0027d8}
+.face:before,.face:after{content:"";position:absolute;width:9px;height:12px;background:radial-gradient(ellipse at 68% 39%,#07142c 0 30%,transparent 33%),white;border-radius:50%;top:6px;left:8px}
+.face:after{left:19px}
+.face b{position:absolute;background:white;border-radius:1px 1px 18px 18px;bottom:7px;left:9px;width:19px;height:8px;transform:rotate(-5deg)}
+nav{gap:clamp(12px,2.1vw,35px);font-size:.96rem;font-weight:720;color:var(--sub, #4a566d)}
+nav a{display:flex;align-items:center;position:relative;white-space:nowrap;border:0}
+nav a.on{color:var(--blue);border:0}
+nav a.on:after{content:"";height:3px;background:var(--action, #0b4dff);border-radius:4px 4px 0 0;position:absolute;inset:auto 0 -1px}
+button,.options span{font-weight:750;background:var(--control, #edf2fb);color:var(--ink)}
+button:hover,a:hover{color:var(--blue);filter:none}
+button:active,.primary:active{transform:translateY(1px)}
+.primary,#wallet{background:var(--action, #0b4dff);color:white;border-radius:13px;font-weight:800;box-shadow:0 3px 0 #0037ce,0 5px 14px #154de21a}
+.primary:hover,#wallet:hover{background:#003de7;color:white}
+#wallet,.network{font-size:.94rem;white-space:nowrap}
+#chain .chain-logo{width:20px;height:20px}
+.network{border:1px solid var(--line);background:var(--panel);border-radius:13px}
+.network summary#chain{padding:11px 32px 11px 13px}
+#chain-options,#marketChoices{border:1px solid var(--line);box-shadow:0 12px 26px #1b397322;background:var(--panel)}
+#chain-options a:hover,#chain-options a[aria-current],#marketChoices button:hover{background:var(--selected, #ecf2ff);color:var(--blue)}
+.chain-arc{background:#152042;padding:2px}.chain-elysium{background:#b9f6e4}
+.tape{background:var(--panel);border-bottom:1px solid var(--line, #e6ebf2)}
+.tapeInner,.tapeTag,#scrollTape,.tickerItem,.heroActions,.heroActions>*,.toolrow,.filterrow,.marketTools,.filters,.filters button,.iconButton,.coinHead,.subline,.address,.marketLink,#marketLabel,#marketNetworks summary,.stack,.find,[data-icon]{display:flex;align-items:center}
+.tapeInner{height:48px;gap:0;overflow:hidden}
+.tapeTag{font-size:.85rem;color:var(--blue);gap:5px;font-weight:850;padding-right:15px;flex:none}
+.tapeTag svg{fill:var(--blue);width:16px}
+#scrollTape{overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(to right,black 95%,transparent);padding-right:30px}
+#scrollTape::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
+.tickerItem{flex:none;gap:7px;padding:0 18px;background:none;font-size:.84rem;border-left:1px solid var(--line, #e2e7f1);border-radius:0;line-height:1.2}
+.tickerItem b{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:850}
+.gain{color:var(--positive, #008958)}.loss{color:var(--negative, #d73854)}.neutral{color:var(--sub)}
+.hero{isolation:isolate;position:relative;border-radius:28px;overflow:hidden;margin:27px 0 39px;display:flex;align-items:center;min-height:365px;background:linear-gradient(108deg,#eaf3ff 1%,#e3f1ff 35%,#c4defe 72%,#a7ccff);border:1px solid var(--line, #d3e5ff)}
+.heroCopy{padding:46px 0 46px 5.1%;position:relative;z-index:1}
+.hero h1{font:400 clamp(3rem,5.45vw,4.86rem)/.99 Archivo,Arial,sans-serif;letter-spacing:-.075em;color:var(--ink, #091531)}
+.hero em{display:inline-block;transform:skew(-9deg);font-style:normal;color:var(--blue);position:relative;margin-left:3px}
+.hero em:after{content:'';position:absolute;width:.56em;aspect-ratio:1;top:.05em;right:-.65em;background:linear-gradient(115deg,transparent 36%,#1654ff 37% 64%,transparent 65%) 0 0/38% 48%,linear-gradient(145deg,transparent 35%,#1654ff 36% 64%,transparent 65%) 85% 47%/53% 42%,linear-gradient(176deg,transparent 35%,#1654ff 36% 64%,transparent 65%) 100% 88%/40% 25%;background-repeat:no-repeat;transform:rotate(-4deg)}
+.heroCopy p{font-size:clamp(1rem,1.34vw,1.15rem);line-height:1.5;color:var(--sub, #364967);letter-spacing:-.017em;margin:19px 0 25px}
+.heroCopy p b{color:var(--ink);font-weight:850}
+.heroActions{gap:13px}.heroActions>*{gap:9px;padding:15px 23px;font-size:1rem;letter-spacing:-.015em;font-weight:800;border-radius:14px}
+.heroActions svg{stroke-width:2.25;width:21px;height:21px}
+#how{background:#ffffffd9;color:var(--ink, #15264a);border:1px solid var(--line, #d1def1);box-shadow:0 2px 3px #1649940b}
+#how:hover{background:var(--panel);color:var(--blue)}
+.heroArt{position:absolute;inset:0 0 0 47%;pointer-events:none}
+.heroArt img{position:absolute;width:100%;height:98%;object-fit:contain;inset:1% 0;filter:drop-shadow(0 14px 12px #20448f21);animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-2px) rotate(-.4deg)}50%{transform:translateY(3px) rotate(.6deg)}}
+.rays{position:absolute;inset:-65% -30%;background:repeating-conic-gradient(from -2deg at 48% 50%,#fff5 0 6deg,transparent 6deg 16deg);mask-image:radial-gradient(ellipse at 55% 50%,#0009 15%,#0006 35%,transparent 68%)}
+.halo{position:absolute;inset:0;background:radial-gradient(circle,#0756de2a 1px,transparent 1.6px);background-size:8px 8px;mask-image:linear-gradient(100deg,transparent 0%,#0009 45%,black)}
+.bling{position:absolute;background:white;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 36%);width:28px;height:38px;transform:rotate(12deg)}
+.b1{left:4%;top:17%;background:#518bff}.b2{right:5%;top:30%;width:34px;height:47px}.b3{right:13%;bottom:9%;background:#548ffc}.b4{left:2%;bottom:18%;width:21px;height:28px}
+.toolrow,.filterrow{justify-content:space-between;gap:12px}
+.toolrow h2{font-size:clamp(1.75rem,2.6vw,2.22rem);font-weight:900;letter-spacing:-.055em}
+.find{width:min(36%,360px);position:relative}.find>span{position:absolute;left:16px;color:var(--sub, #7886a1)}
+input,textarea,.find input{background:var(--field, #fbfcff);color:var(--ink);border:1px solid var(--line, #d8e1ef);font-family:DM;border-radius:12px}
+input::placeholder,textarea::placeholder{color:var(--sub, #77839b)}
+.find input{padding:12px 12px 12px 44px;background:var(--panel);margin:0;font-size:.94rem;box-shadow:0 2px 4px #10254e03}
+.filterrow{margin:19px 0 20px}
+.filters,.marketTools{gap:8px}
+.filters button,#marketNetworks summary,#reload{border-radius:12px;background:var(--panel);padding:10px 15px;border:1px solid var(--line);gap:7px;color:var(--sub, #45516a);font-size:.91rem;font-weight:750;white-space:nowrap;height:42px}
+.filters button[aria-pressed=true]{background:var(--selected, #e6eeff);border-color:var(--edge, #b9cfff);color:var(--blue, #0b49ee)}
+.filters button:hover,#marketNetworks summary:hover,#reload:hover{border-color:var(--edge, #b9cfff);color:var(--blue)}
+.filters svg,#reload svg{width:17px;height:17px;stroke-width:2.15}
+#reload{padding:11px}#reload.spin svg{animation:rotate 2s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+#marketNetworks{margin:0;border:0;position:relative;z-index:3}
+#marketNetworks summary{margin:0;list-style:none;gap:10px;color:var(--ink)}
+#marketNetworks summary:before,#marketNetworks summary::-webkit-details-marker{display:none}
+#marketNetworks summary svg{width:16px}
+#marketLabel{gap:7px}#marketLabel .chain-logo{width:19px;height:19px}.stack .chain-logo{border:2px solid white;border-radius:100%;box-sizing:content-box;margin-right:-6px}.stack .chain-logo:last-child{margin-right:0}
+#marketChoices{position:absolute;top:calc(100% + 6px);right:0;border-radius:14px;width:215px;padding:6px}
+#marketChoices button{display:flex;align-items:center;background:var(--panel);width:100%;padding:9px 10px;font-size:.92rem}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.coinCard,.ghost{position:relative;min-width:0;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow);border-radius:20px;padding:21px;transition:transform .18s,box-shadow .18s,border-color .18s}
+.coinCard:hover{transform:translateY(-3px);box-shadow:0 10px 22px #2a519112;border-color:var(--edge, #b9cef6)}
+.coinHead{gap:15px}
+.coinImg{position:relative;flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:17px;background:hsl(var(--tone) 75% 91%);color:hsl(var(--tone) 65% 28%);font-size:1.2rem;font-weight:850}
+.coinImg.mini{height:23px;width:23px;border-radius:50%;font-size:.62rem}
+.coinPic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.coinImg .chain-logo{position:absolute;right:-5px;bottom:-4px;width:23px;height:23px;box-shadow:0 0 0 2.5px white;border-radius:7px}
+.coinID{flex:1;min-width:0}
+.cardLink{display:block;font-weight:870;letter-spacing:-.035em;font-size:1.24rem;color:var(--ink);border-radius:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%;padding:0;background:none;text-align:left}
+.cardLink:after{content:"";position:absolute;inset:0;z-index:1;border-radius:20px}
+.subline{gap:5px;color:var(--sub, #68758f);font-size:.875rem;font-weight:630;margin-top:2px}
+.symbol{max-width:60%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.pairAge{white-space:nowrap;display:flex;align-items:center;gap:7px;font-size:.83rem}
+.pairAge:before{content:'';width:3px;height:3px;border-radius:50%;background:var(--sub, #8591aa)}
+.iconButton{position:relative;z-index:2;background:none;color:var(--sub, #8996ac);justify-content:center;padding:4px;flex:none;border-radius:8px}
+.iconButton:hover{color:var(--blue);background:var(--selected, #eff5ff)}
+.iconButton.starred svg{fill:#ffcc35;stroke:#dd9900}
+.coinHead>.iconButton{align-self:flex-start}.coinHead>.iconButton svg{width:22px;height:22px}
+.subline button svg{width:14px;height:14px}
+.coinStats{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line, #eaf0f7);margin-top:19px;padding-top:14px}
+.coinStats>div{display:grid;gap:3px;min-width:0}
+.coinStats>div:last-child{text-align:right}
+.statLabel{font-size:.82rem;font-weight:600;color:var(--sub, #62718c)}
+.coinStats b{font-size:1.05rem;letter-spacing:-.03em;font-weight:820;overflow-wrap:anywhere}
+.ghost{min-height:174px;background:linear-gradient(100deg,#fff,#e9f1ff,#fff);background-size:200% 100%;animation:shine 2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+.empty{grid-column:1/-1;padding:32px;background:var(--panel);border:1px dashed var(--line, #b9c7de);text-align:center;border-radius:15px}
+.credits,#marketNote,.asof{font-size:.86rem;text-align:center;color:var(--sub, #61718a);margin-top:17px}
+.credits a,.link,.actions a,#record a{color:var(--blue);text-decoration:underline}
+#marketNote:empty{display:none}#more{display:block;margin:22px auto;background:var(--panel);border:1px solid var(--line, #d8e4f7);padding-inline:24px}
+.panel,dialog{box-shadow:var(--shadow);color:var(--ink)}
+.metrics strong,.row .chain-label{color:var(--ink, #18223b)}.metrics>div{font-weight:600}
+.panel p,dialog p{font-size:.95rem}
+.options span{background:var(--panel)}
+.options input:checked+span{background:var(--selected, #e7efff);border-color:var(--edge, #96b7ff);color:var(--blue)}
+.art{background:linear-gradient(100deg,#d6e9ff,#a1caff);position:relative}
+.art:before{content:"";position:absolute;inset:0;background:url(brrr.png) 75% 50%/58% auto no-repeat}
+.tag{color:#0e3fca;background:#ffffffdf}
+#logo{color:white;background:#1453fa}
+#alert{background:#101b35;color:white}
+code{color:var(--blue, #21438f);background:var(--selected, #f0f5ff);border-radius:9px;padding:9px}
+dialog{box-shadow:0 28px 90px #102a5744}
+dialog::backdrop{background:#10224570;backdrop-filter:blur(5px)}
+.error{color:var(--negative, #b81d40)!important}.warning{color:var(--caution, #94410a)!important}.ok{color:var(--positive, #008958)}
+#marketModal .coinHead{padding-right:24px}
+#marketModal .coinID h2{margin:0;overflow-wrap:anywhere}
+#marketModal .coinID p{margin:3px 0;overflow-wrap:anywhere}
+#marketModal .iconButton{width:auto;margin:0}
+#marketModal .close{display:flex}
+.address{gap:7px;justify-content:space-between}
+.address code{flex:1;min-width:0}
+.marketLink{justify-content:center;gap:10px;background:var(--action, #0b4dff);color:white;margin-top:23px;font-weight:750;border-radius:12px;padding:14px}
+.marketLink:hover{color:white;background:#0435bd}
+footer{margin-top:55px;font-weight:600}
+#loading{font-size:.95rem;text-align:center}
+body.loading #home:not([hidden])~#loading{display:none}
+@media(min-width:831px) and (max-width:1050px){
+.bar{width:96%}.bar,.connect{gap:7px}.brand{font-size:1.32rem}.face{width:34px;height:34px}
+nav{font-size:.87rem;gap:13px}#wallet,.network summary#chain{font-size:.85rem}#wallet{padding-inline:10px}
+}
+@media(max-width:1020px){
+#list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero{min-height:305px}.heroCopy{padding:35px 0 36px 4%}
+.hero h1{font-size:5.75vw}.heroCopy p{font-size:.94rem}.heroActions>*{padding:13px 17px;font-size:.95rem}
+}
+@media(max-width:830px){
+.bar{height:auto;row-gap:8px;column-gap:5px}
+nav{height:44px;font-size:.93rem;gap:8px}
+.hero{margin:21px 0 28px}.heroArt{left:51%}.heroCopy p{max-width:315px}.heroCopy p br{display:none}
+.heroActions{gap:9px}.heroActions>*{padding:12px;font-size:.9rem}
+.filters{gap:5px}.filters button{font-size:.86rem;gap:5px;padding:9px}
+#marketNetworks summary{padding:9px;font-size:.87rem}
+.filterrow{flex-wrap:wrap}
+}
+@media(max-width:720px){
+.brand{font-size:1.32rem;gap:7px}.face{transform:scale(.88) rotate(-9deg);margin-left:-2px}
+.bar,main,footer,.tapeInner{width:92%}
+.heroActions{flex-wrap:wrap}
+.heroArt{left:50%}.heroCopy p{max-width:280px}
+#list{gap:12px}.coinCard{padding:15px}
+.coinHead{gap:11px}.coinImg{width:51px;height:51px;border-radius:13px}
+.coinImg .chain-logo{width:19px;height:19px}
+.cardLink{font-size:1.1rem}.coinStats b{font-size:.95rem}
+.statLabel{font-size:.76rem}
+.toolrow,.filterrow{flex-wrap:wrap}.find{width:49%}.toolrow h2{font-size:1.6rem}
+}
+@media(max-width:620px){
+.bar{position:relative;align-items:center;padding-top:12px;row-gap:10px}
+nav{font-size:.88rem;order:3;justify-content:space-between;height:40px}
+.connect{display:flex;gap:7px;margin-left:auto}
+.network{order:initial;width:auto;margin:0}
+.network summary#chain{width:auto;padding:9px 22px 9px 10px}
+.network:after{right:9px;width:5px;height:5px}
+#chain .chain-label{font-size:0;gap:0}
+#chain-options{min-width:196px;left:auto;right:-55px}
+#chain .chain-logo{width:20px;height:20px}
+#marketChoices{right:0;left:auto}
+#marketNetworks summary{height:37px;padding:8px 10px}
+#marketLabel{font-size:.85rem}
+#reload{height:37px;padding:9px}
+#marketLabel .chain-logo{width:16px;height:16px}
+#wallet{font-size:.81rem;padding:10px 12px;gap:6px;border-radius:11px}
+#wallet svg{width:16px;height:16px}
+.tapeInner{height:42px}.tapeTag{font-size:.77rem;gap:3px;padding-right:9px}
+.tickerItem{font-size:.8rem;padding-inline:11px;gap:5px}
+.hero{margin:17px 0 26px;display:flex;flex-direction:column;justify-content:center;border-radius:22px;background:linear-gradient(175deg,#e9f4ff,#dcecff 48%,#acceff);min-height:0}
+.heroCopy{text-align:center;padding:27px 10px 0;order:1}
+.heroCopy h1{font-size:clamp(2.1rem,10.2vw,3.85rem)}
+.heroCopy p{font-size:.94rem;max-width:340px;line-height:1.43;margin:14px auto 18px}
+.heroArt{position:relative;inset:auto;width:100%;height:clamp(190px,55vw,265px);margin:19px auto 10px;order:2}
+.heroArt img{height:100%;inset:0}
+.heroActions{justify-content:center;gap:10px}
+.heroActions>*{padding:12px 15px;font-size:.89rem;gap:6px;border-radius:12px}
+.heroActions svg{width:17px;height:17px}
+.halo{mask-image:linear-gradient(0deg,black,transparent)}
+.b1{left:6%}.b2{right:6%;height:29px;width:21px}.b4{left:9%}
+.toolrow{display:contents}
+.market{display:flex;flex-direction:column;position:relative}
+.toolrow h2{font-size:1.55rem;margin:6px 0 17px}
+.marketTools{position:absolute;top:0;right:0;gap:5px}
+.find{width:100%}.find input{font-size:1rem}
+.filterrow{margin:12px 0 16px;display:block}
+.filters{justify-content:space-between;gap:4px;overflow-x:auto;scrollbar-width:none}
+.filters button{height:37px;font-size:.83rem;flex:auto;justify-content:center;padding:8px;gap:4px}
+.filters svg{width:15px}
+#list{grid-template-columns:1fr}
+.coinCard{padding:18px}.cardLink{font-size:1.15rem}
+.coinStats{margin-top:15px;padding-top:12px}.coinStats b{font-size:1.03rem}
+.coinImg:not(.mini){width:55px;height:55px}.statLabel{font-size:.81rem}
+#marketLabel .chain-label{max-width:95px;overflow:hidden;white-space:normal;line-height:1.1}.marketTools summary{max-width:144px}
+footer{justify-content:space-between;gap:7px;font-size:.81rem}footer span{width:100%}
+}
+@media(max-width:400px){
+.brand{font-size:1.15rem;gap:4px}.face{transform:scale(.8) rotate(-10deg);margin-left:-4px}
+#wallet svg,.stack,.filters button[data-sort="volume"] svg{display:none}
+.connect{gap:5px}
+.filters button{padding:8px 6px;font-size:.8rem}
+.toolrow h2{font-size:1.37rem}
+.heroActions>*{padding:11px 12px;font-size:.85rem}
+nav{font-size:.8rem}
+}
+@media(max-width:355px){.brand{font-size:1rem}.heroActions>*{padding:10px;font-size:.8rem}#wallet{padding:10px 8px;font-size:.74rem}.filters svg{display:none}.toolrow h2{font-size:1.22rem}.marketTools{gap:3px}#marketLabel{font-size:.8rem}.heroCopy p{font-size:.875rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#marketModal .close{top:10px;right:10px}
+#marketModal .coinHead{padding-right:15px}
+@media(max-width:620px){
+ #marketNetworks summary{padding:8px;gap:4px;max-width:157px}
+ #marketLabel .chain-label{gap:4px}
+ .marketTools{gap:6px}
+ #marketLabel .stack{display:none}
+ .heroCopy p{text-wrap:balance}
+ .heroCopy p b{white-space:nowrap}
+}
+@media(max-width:355px){#marketLabel .chain-label{max-width:80px}#marketNetworks summary{padding:6px}#marketLabel .chain-logo{display:none}}
+@media(min-width:831px) and (max-width:990px){.network summary#chain .chain-label{font-size:0;gap:0}}

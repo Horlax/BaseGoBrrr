@@ -1,0 +1,108 @@
+/* Brand fills, token art and chain colors stay independent of surface colors. */
+:root{--action:#0b4dff;--focus:#457eff;--chart-axis:#637494;--chart-grid:#e8eef8;--selected:#edf4ff;--edge:#94b6ff}
+:root[data-theme=midnight]{
+ --bg:#050810;--bottom:#0c1425;--panel:#0b1221;--field:#070d19;--control:#141f34;
+ --line:#202d44;--sub:#a2b1ca;--ink:#f3f7ff;--selected:#102650;--edge:#345999;
+ --glow:#15366e;--flare:#174fa2;--chart-grid:#1f2c43
+}
+:root[data-theme=dark]{
+ --bg:#070707;--bottom:#080808;--panel:#131314;--field:#0c0c0d;--control:#232325;
+ --line:#303034;--sub:#b4b5be;--ink:#f7f7f8;--selected:#172342;--edge:#435d9c;
+ --glow:#1a2030;--flare:#173779;--chart-grid:#2b2b30
+}
+:root:is([data-theme=midnight],[data-theme=dark]){
+ color-scheme:dark;--blue:#81a9ff;--mint:#81a9ff;--chart-axis:var(--sub);
+ --positive:#24df96;--negative:#ff7188;--caution:#ffb870;
+ --positive-bg:#0ddc8e1c;--negative-bg:#f24b6e21;--caution-bg:#ff983422;
+ --shadow:0 5px 22px #0002, inset 0 1px #ffffff03
+}
+:root:is([data-theme=midnight],[data-theme=dark]) body{background:linear-gradient(170deg,var(--bg),var(--bottom) 94vh) var(--bg)}
+:root:is([data-theme=midnight],[data-theme=dark]) :is(header,.tape){background:var(--bg)}
+:root:is([data-theme=midnight],[data-theme=dark]) .hero{
+ background:radial-gradient(ellipse 53% 115% at 81% 60%,var(--flare),transparent 78%),linear-gradient(112deg,var(--panel) 12%,var(--glow));
+}
+:root:is([data-theme=midnight],[data-theme=dark]) .rays{opacity:.22}
+:root:is([data-theme=midnight],[data-theme=dark]) .halo{opacity:.3}
+:root:is([data-theme=midnight],[data-theme=dark]) #how{background:var(--control);color:var(--ink)}
+:root:is([data-theme=midnight],[data-theme=dark]) .ghost{background-image:linear-gradient(100deg,var(--panel),var(--control),var(--panel))}
+:root:is([data-theme=midnight],[data-theme=dark]) .ovBanner{background:linear-gradient(110deg,var(--panel) 28%,var(--glow))}
+:root:is([data-theme=midnight],[data-theme=dark]) .miniLogo{background:var(--selected)}
+:root:is([data-theme=midnight],[data-theme=dark]) .art{background:linear-gradient(115deg,var(--glow),var(--flare))}
+:root:is([data-theme=midnight],[data-theme=dark]) dialog::backdrop{background:#01040dc2}
+:root:is([data-theme=midnight],[data-theme=dark]) .coinImg .chain-logo{box-shadow:0 0 0 2px var(--panel)}
+.stack .chain-logo{border-color:var(--panel)}
+button,a{transition-property:transform,box-shadow,border-color}
+.chartTip{color:var(--panel)}
+#appearance{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:50%;color:var(--ink);background:var(--selected);border:1px solid var(--line)}
+#appearance:hover{color:var(--blue);border-color:var(--blue)}
+#appearance svg{width:23px;height:23px}
+.themeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.studioSheet button.themeChoice{padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.themeChoice[aria-pressed=true],.themeChoice:hover{border-color:var(--focus)!important;box-shadow:0 0 0 1px var(--focus)}
+.themeName{display:flex;align-items:center;justify-content:space-between;gap:2px;padding:10px 4px 5px;font-weight:800;font-size:.91rem}
+.themeName svg{width:16px;height:16px;stroke-width:3;color:var(--blue)}
+.themeChoice[aria-pressed=false] .themeName svg{visibility:hidden}
+.sample{display:grid;gap:10px;background:#eff4ff;color:#101936;border-radius:11px;padding:14px 10px;--card:white}
+.themeChoice[value=midnight] .sample{background:#060b16;color:#f3f7ff;--card:#101d34}
+.themeChoice[value=dark] .sample{background:#020202;color:#fbfbff;--card:#1b1b1d}
+.sampleTop,.sampleBottom{display:flex;align-items:center;gap:5px}
+.sampleTop:before,.sampleBottom:before,.sampleBottom:after,.sampleTop:after{content:'';background:currentColor;border-radius:5px;height:5px;width:39%}
+.sampleTop:before{background:var(--action);width:11px;height:11px;border-radius:4px;transform:rotate(-10deg)}
+.sampleBottom:after{width:24%;margin-left:auto;background:#00bb83}
+.sampleBottom:before{opacity:.44}
+.samplePlot{background:var(--card);padding:8px 6px;border-radius:7px}
+.samplePlot svg{display:block;width:100%;height:34px;stroke:#3976ff;stroke-width:3}
+.studioSheet button.solJump,.fixedPair{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:15px;background:var(--selected);border:1px solid var(--edge);color:var(--ink);text-align:left}
+.studioSheet button.solJump{margin-bottom:14px;background:var(--field);border-color:var(--line)}
+.studioSheet button.solJump:hover{border-color:var(--blue)}
+.solJump svg,.fixedPair svg{margin-left:auto;color:var(--blue)}
+.solJump .tokenMark,.fixedPair .tokenMark{width:35px;height:35px}
+.fixedPair svg{stroke-width:3}
+.solPair p{margin-top:9px;font-size:.87rem}
+@media(min-width:831px) and (max-width:1180px){
+ #chain .chain-label{font-size:0;gap:0}
+ .connect{gap:6px}
+ #chain.chainTrigger{padding-inline:9px;gap:5px}
+ .bar{width:96%}
+}
+@media(min-width:831px) and (max-width:930px){
+ .brand{font-size:1.18rem;gap:6px}nav{font-size:.8rem;gap:10px}
+ #wallet svg{display:none}
+}
+@media(max-width:720px){
+ #appearance{width:39px;height:39px}#appearance svg{width:20px;height:20px}
+ .connect{gap:6px}
+}
+#chain.chainTrigger{width:auto;flex:none}
+.connect{flex:none}
+@media(max-width:470px), (min-width:831px) and (max-width:930px){
+ #wallet .walletWord{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
+@media(max-width:470px){
+ #wallet{max-width:108px;overflow:hidden;padding:10px}
+ #wallet svg{display:none}
+ #wallet>span{overflow:hidden;text-overflow:ellipsis}
+ .brand{font-size:1.18rem;gap:5px}
+ .themeName{font-size:clamp(.72rem,3.5vw,.88rem);padding-inline:1px}
+ .themeName svg{width:13px;height:13px}
+ .themeList{gap:7px}
+ .sample{padding:12px 7px}
+}
+@media(max-width:395px){
+ .brand{font-size:1.09rem;gap:2px}
+ #wallet{padding-inline:9px;font-size:.76rem;max-width:87px}
+ .connect{gap:5px}#appearance{width:36px;height:36px}
+}
+@media(max-width:380px){
+ #chain.chainTrigger{width:40px;height:38px}
+ #chain.chainTrigger svg{display:none}
+}
+@media(max-width:350px){
+ .brand{font-size:1rem}
+ #wallet{height:37px;width:39px;justify-content:center}
+ #wallet>span{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+ #wallet svg{display:block;width:18px;height:18px}
+}
+@media(max-width:620px){
+ :root:is([data-theme=midnight],[data-theme=dark]) .hero{background:radial-gradient(ellipse 84% 48% at 57% 95%,var(--flare),transparent),linear-gradient(var(--panel) 28%,var(--glow))}
+}

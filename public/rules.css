@@ -1,0 +1,83 @@
+.ruleIntro,.ruleTabs,.cut,.runner,.raceTools,.jumpGames,.composer,.teamLine,#metric{display:flex;align-items:center;gap:10px}
+.ruleIntro,.cut,.jumpGames{justify-content:space-between}
+.ruleIntro{margin:39px 0 27px;flex-wrap:wrap;gap:20px}
+.ruleIntro h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.1}
+.ruleIntro h1 span,.raceTools h2 span,.jumpGames,.payout label b{color:var(--blue)}
+.ruleIntro p{margin:8px 0 0}
+.ruleTabs{background:var(--control, #e8eefd);padding:5px;border-radius:15px;font-weight:800;gap:2px;color:var(--sub)}
+.ruleTabs a{flex:1;text-align:center;padding:10px 21px;border-radius:11px;white-space:nowrap}
+.ruleTabs .on{background:var(--panel);color:var(--blue);box-shadow:0 2px 6px #00257b15}
+.ruleLayout{display:grid;grid-template-columns:1.33fr 1fr;gap:22px;align-items:start}
+.ruleSheet,.payout,#modTools,.jumpGames{background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);padding:clamp(18px,2.6vw,32px);border-radius:23px;min-width:0}
+#rules h2{font-size:1.55rem;margin:0;gap:6px;line-height:1.24}
+#rules h3{font-size:1.08rem;letter-spacing:-.025em;margin:0}
+#rules :is(.ruleSheet,.payout,details) p,#raceNote,.raceTerms,.holderChat p,#opening,.lockNote{color:var(--sub);font-size:.92rem;line-height:1.52;margin:6px 0 0}
+.guideRow{display:flex;gap:15px;padding:20px 0;border-bottom:1px solid var(--line, #eaf0f8)}
+.guideRow:last-child{border:none;padding-bottom:0}
+.guideRow svg{width:40px;height:40px;padding:10px;color:var(--blue);background:var(--selected, #edf4ff);border-radius:13px;flex:none}
+.guideRow:last-child svg{color:var(--caution, #c24804);background:var(--caution-bg, #fff2e4)}
+.earnBlock,.topPool{background:radial-gradient(circle at 106% -15%,#59b8ff,transparent 52%),linear-gradient(115deg,#0738df,#145aff);color:#fff}
+.earnBlock{margin:22px 0;padding:21px;border-radius:17px;font-size:.9rem;font-weight:650}
+.earnBlock output{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:900;display:block;letter-spacing:-.055em;overflow-wrap:anywhere}
+.payout label{margin:0 0 20px;display:block;font-size:.94rem}
+.payout label b{float:right}
+.payout input[type=range]{padding:0;accent-color:var(--blue);cursor:pointer;box-shadow:none;width:100%;height:23px}
+.cut{font-size:.91rem;padding:7px 0;flex-wrap:wrap}
+.payout .primary,.jumpGames{margin-top:20px;font-weight:800;text-align:center;display:block;padding:14px;border-radius:13px}
+.jumpGames{display:flex;padding-inline:23px;text-align:left}
+.jumpGames span{font-size:1.4rem}
+#modTools{margin-top:20px;padding:18px 22px}
+#modTools button,.report button{margin:9px 5px 0 0}
+#modTools code{display:block;overflow-wrap:anywhere}
+.modItem,.postList article{padding:15px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#modTools p:empty,.holderChat p:empty{display:none}
+.raceTools{flex-wrap:wrap}
+.raceTools h2{margin-right:auto!important}
+.raceTools button{padding:12px;display:grid;place-items:center}
+.raceTools svg{width:19px;height:19px}
+select{border-radius:11px;background:var(--field);font:700 .93rem DM,sans-serif;color:var(--ink);border:1px solid var(--line);padding:11px 9px;max-width:100%;cursor:pointer}
+#raceNote{margin:9px 0 20px}.raceTerms{margin:20px 0}
+.raceAside{display:grid;gap:20px;min-width:0}
+#metric{margin:18px 0;gap:6px}
+#metric button{font-size:.9rem;padding:10px 14px}
+#metric button[aria-pressed=true]{color:white;background:var(--action, #0b4dff)}
+.runner{width:100%;background:var(--panel);gap:16px;text-align:left;margin-top:5px;padding:14px 3px}
+.runner:hover{background:var(--control, #f3f7ff)}
+.runner+.runner{border-top:1px solid var(--line, #e9eef8)}
+.runnerMain{min-width:0;flex:1}
+.runnerMain .cut{padding:0;font-size:1rem;overflow-wrap:anywhere}
+.runnerMain .cut:last-child{font-size:.82rem;color:var(--sub);margin-top:6px}
+.runner .coinImg{width:48px;height:48px;border-radius:14px}
+.raceBar{height:8px;background:var(--control, #eaf0ff);border-radius:6px;overflow:hidden;margin-top:8px}
+.raceBar>div{height:100%;background:linear-gradient(90deg,#0c4bff,#43b5ff);border-radius:6px}
+#crossed{padding-top:23px;border-top:1px solid var(--line);margin-top:15px!important}
+#rules .topPool :is(h2,p),#rules .topPool #winner>p{color:white}
+.topPool .runner{margin-top:20px;color:var(--ink);padding:14px}
+#heatLevels{margin-top:12px}
+.heat{display:inline-flex;gap:6px;align-items:center;font-size:.78rem;letter-spacing:-.01em;font-weight:820;color:var(--toneColor);background:var(--tint);border-radius:9px;padding:4px 9px;white-space:nowrap}
+.heat:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.heat0{--toneColor:#465574;--tint:var(--control, #edf2fb)}.heat1{--toneColor:#037454;--tint:#ddfff0}.heat2{--toneColor:#a74b08;--tint:#fff1d5}.heat3{--toneColor:#1549ed;--tint:#e4edff}.heat4{--toneColor:#7c31cd;--tint:#f1e5ff}
+.coinCard .subline{flex-wrap:wrap}
+.coinCard .heat{font-size:.7rem;padding:2px 6px}
+.ovBadges .heat{border:none;color:var(--toneColor)}
+.holderChat{order:6}.holderChat p{margin:8px 0}
+.composer{margin:14px 0}.composer input{margin:0;min-width:0}.composer button{white-space:nowrap}
+.postList{max-height:480px;overflow:auto}
+.postList small{float:none;display:inline-block;margin:0 9px}
+.report{font-size:.86rem;margin:10px 0 0}.report summary{color:var(--blue);font-weight:750}
+.report select{margin:7px 7px 0 0}
+#team{margin-top:20px}#team summary{font-weight:800}
+#teamRows .teamLine{align-items:end;gap:6px;margin:14px 0}
+.teamLine label{margin:0;min-width:0;flex:1}
+.teamLine label:nth-child(2){flex:0 0 90px}
+.teamLine input{padding:11px 8px}
+.teamLine button{padding:10px 13px;font-size:1.15rem}
+#team p{margin:10px 0}#teamBalance.error{color:var(--negative, #ba233b)}
+#form select{width:100%;display:block;margin-top:9px;padding:14px}
+#form .lockNote{margin-top:16px}
+@media(min-width:831px) and (max-width:1100px){nav{gap:10px;font-size:.81rem}.bar{width:97%}}
+@media(max-width:840px){.ruleLayout{grid-template-columns:1fr}.ruleIntro{margin:25px 0 20px}.ruleTabs{width:100%}.raceAside{grid-row:1;display:contents}.topPool{grid-row:1}.guideRow{gap:11px}.guideRow svg{width:34px;height:34px;padding:8px}.ruleSheet,.payout{border-radius:18px}.payout{grid-row:1}}
+@media(max-width:540px){nav{gap:4px;font-size:clamp(.68rem,3.16vw,.88rem)}#rules h2{font-size:1.3rem}.ruleIntro p{font-size:.92rem}.composer{display:grid;gap:8px}.raceTools{gap:7px}#raceNet{max-width:41%}.ruleTabs a{padding:9px 11px}.guideRow{padding:16px 0}.guideRow p{font-size:.87rem!important}.payout label{font-size:.86rem}.runner .coinImg{width:42px;height:42px}.raceTools select{font-size:.86rem}}
+.raceName{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.raceName .raceAddr{float:none;display:inline;color:var(--sub);font-weight:600;font-size:.71rem}
+@media(max-width:550px){.raceName{display:grid;gap:1px}.runnerMain .cut{gap:6px}}

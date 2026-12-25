@@ -1,0 +1,116 @@
+html.trading{overflow:hidden}
+#marketModal{width:min(1080px,96%);padding:24px;max-height:94dvh;background:var(--bg, #f5f8ff);overscroll-behavior:contain;scrollbar-width:thin}
+#marketModal .close{right:19px;top:28px;z-index:4;background:var(--panel);border:1px solid var(--line);padding:8px;border-radius:50%;color:var(--sub)}
+#marketModal button:not(.close){width:auto;margin:0}
+#marketDetails{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);gap:16px;align-items:start;grid-template-areas:'top top' 'market order' 'activity order' 'activity meta'}
+.tradeTop{grid-area:top;display:flex;align-items:center;gap:10px;padding-right:50px}
+#marketModal .coinHead{flex:1;min-width:0;align-items:center;padding:0}
+#marketModal .coinHead>.iconButton{align-self:center}
+#marketModal .coinID h2{font-size:1.46rem;line-height:1.15;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#marketModal .subline{font-size:.85rem;color:var(--sub);gap:10px}
+#marketModal .jumpTrade{display:none}
+.tradeMarket,.orderBox,.activityBox,.tradeMeta{border:1px solid var(--line);border-radius:19px;background:var(--panel);box-shadow:var(--shadow);padding:20px;min-width:0}
+.tradeMarket{grid-area:market}.orderBox{grid-area:order;display:grid;gap:12px;scroll-margin-top:10px}.activityBox{grid-area:activity}.tradeMeta{grid-area:meta;align-self:start;overflow-wrap:anywhere}
+.tradeMeta>.address{margin:6px 0 0}.tradeMeta>div:first-child{font-weight:800;margin-bottom:6px}
+.tradeMeta code{font-size:.76rem;line-height:1.5;padding:8px;color:var(--blue);background:var(--field, #f4f7ff)}
+#marketModal small,.tradeRow,.chartBar,.tradeTable,.payBox,.tradeNote,.tradeStatus{font-size:.825rem;font-weight:600;color:var(--sub)}
+.priceLine{display:flex;gap:9px;align-items:center;flex-wrap:wrap;font-weight:780}
+.priceLine>b{font-size:clamp(1.42rem,2.7vw,2.05rem);line-height:1.25;letter-spacing:-.05em;overflow-wrap:anywhere}
+.tradeStats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:1px solid var(--line);padding:13px 0 16px}
+.tradeStats b{display:block;font-weight:820;font-size:1.02rem}
+.tradeChart{margin-top:15px}
+.chartBar,.tradeRow,.chartModes,.slipBtns,.asset,.sideTabs,.presets,.walletChoices{display:flex;gap:6px;align-items:center;justify-content:space-between;min-width:0}
+.chartBar b,.tradeRow b,.tradeRow h3{color:var(--ink);font-weight:790}
+#marketModal .chartModes button,#marketModal .slipBtns button,#marketModal .presets button,.walletChoices button,.orderBox .tradeRow button{background:var(--control, #f1f5fc);color:var(--sub, #44536f);font-weight:750;border-radius:8px;padding:6px 10px;font-size:.825rem}
+#marketModal button[aria-pressed=true]:not(.iconButton){background:var(--action, #0b4dff);color:white}
+#marketModal .chartModes,.slipBtns{gap:4px}
+.plot{position:relative;height:clamp(226px,32vh,324px);margin-top:12px}
+.plot canvas{width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
+.chartError,.chartTip{position:absolute;pointer-events:none;background:var(--control, #f1f5ff);color:var(--sub, #455675);border-radius:9px;font-size:.8rem;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;padding:8px 12px;width:max-content;max-width:96%}
+.chartTip{top:0;transform:translateX(-50%);background:var(--ink);color:white}
+#marketModal .ticketTitle,.tradeRow h3{font-size:1.18rem;letter-spacing:-.035em;color:var(--ink);font-weight:850;margin:0}
+.ticketTitle small{letter-spacing:0;display:flex;gap:6px;align-items:center}
+.ticketTitle small:before{content:'';width:7px;height:7px;background:#1eb88a;border-radius:50%}
+.sideTabs{background:var(--control, #f1f5fc);border-radius:13px;padding:4px}
+#marketModal .sideTabs button{flex:1;background:transparent;padding:10px;color:var(--sub);font-weight:820}
+#marketModal .sideTabs button:first-child[aria-pressed=true]{background:#047e61}
+#marketModal .sideTabs button:last-child[aria-pressed=true]{background:#d73452}
+.payBox{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;border-radius:15px;background:var(--field, #f5f8fd);padding:13px;border:1px solid var(--line, #e6ebf4)}
+#marketModal .payBox input,.estimate b{flex:1;min-width:0;color:var(--ink);font:800 1.63rem/1.3 DM,sans-serif;letter-spacing:-.045em;background:none;border:0;padding:0;box-shadow:none;margin:0;text-overflow:ellipsis;overflow:hidden}
+.payBox input:focus{outline:none}.payBox:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #1458ff0c}
+.asset{color:var(--ink);font-weight:820;font-size:.9rem;background:var(--panel);border-radius:36px;padding:5px 9px;max-width:53%;overflow-wrap:anywhere;box-shadow:0 1px 4px #1029560e}
+.asset .tokenMark,.asset .coinImg{width:22px;height:22px;flex:none}
+.presets{margin-top:5px}
+#marketModal .presets button{flex:1;background:var(--panel);color:var(--blue, #2458bb);padding:6px 4px}
+#marketModal .primary{justify-content:center;width:100%!important;min-height:48px;font-weight:800;overflow-wrap:anywhere;white-space:normal}
+.breakdown{display:grid;gap:7px}
+.tradeRow b{max-width:65%;overflow-wrap:anywhere;text-align:right}
+.estimate b{max-width:none;text-align:left}
+.tradeStatus{color:var(--blue, #244a96);overflow-wrap:anywhere}
+.tradeNote{font-size:.77rem;line-height:1.55}
+#marketModal :is(.tradeRow,.breakdown,.tradeReceipt,.walletChoices,.tradeStatus):empty{display:none}
+.tradeTable{margin-top:10px;max-height:277px;overflow:auto;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+.tradeTable>div{display:grid;grid-template-columns:.7fr .65fr 1fr 1.3fr;gap:4px;padding:8px 0;border-top:1px solid var(--line, #eef2f8)}
+.tradeTable span:last-child{text-align:right}
+.tradeTable .tradeCols{color:var(--sub, #758199);background:var(--panel);position:sticky;top:0}
+.bid span:nth-child(2){color:var(--positive, #008663)}.ask span:nth-child(2){color:var(--negative, #db3351)}
+@media(max-width:850px){
+#marketModal{margin:0 auto;width:100%;max-width:100%;height:100dvh;max-height:100dvh;border:none;border-radius:0;padding:14px}
+#marketDetails{grid-template-columns:minmax(0,1fr);grid-template-areas:'top' 'market' 'order' 'activity' 'meta';gap:12px;max-width:620px;margin:auto;padding-bottom:35px}
+#marketModal .coinHead{gap:9px}
+#marketModal .coinImg:not(.mini){height:44px;width:44px}
+#marketModal .coinID h2{font-size:1.13rem}
+#marketModal .subline{gap:5px;font-size:.76rem}
+#marketModal .jumpTrade{display:block;background:var(--action, #0b4dff);color:white;padding:8px 10px;font-size:.83rem;max-width:32%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tradeTop{padding-right:38px;gap:4px}
+#marketModal .close{right:10px;top:19px;padding:6px}
+.tradeMarket,.orderBox,.tradeMeta,.activityBox{padding:15px;border-radius:16px}
+.plot{height:clamp(162px,23vh,230px)}
+.tradeStats{padding:9px 0 12px}.tradeStats b{font-size:.88rem}
+#marketModal .tradeStats small{font-size:.69rem}
+#marketModal .chartModes button,.slipBtns button{padding:5px 8px;font-size:.76rem}
+.orderBox{gap:10px}
+#marketModal .chartBar,.tradeTable{font-size:.76rem}
+.tradeChart{margin-top:10px}
+}
+@media(max-width:370px){
+#marketModal{padding:10px}
+#marketModal .jumpTrade{display:none}
+#marketModal .chartModes button{padding:5px 6px}
+.tradeStats{grid-template-columns:1fr 1fr}
+.tradeRow h3{font-size:1rem}
+}
+#marketModal small{float:none}
+.tradeStats small{display:block;white-space:nowrap}
+.tradeStats>div:last-child{text-align:right}
+#marketModal .primary{display:flex;gap:8px;align-items:center}
+#marketModal .primary svg{width:19px;height:19px}
+#marketModal .subline{min-width:0;overflow:hidden}
+#marketModal .symbol{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#marketModal .subline span:nth-child(2){white-space:nowrap}
+#marketModal .orderBox{grid-template-columns:minmax(0,1fr)}
+#marketModal .tradeMeta{align-self:end}
+#marketModal .tradeMeta div:first-child{font-size:.9rem}
+.tradeStatus .retry{padding:0 3px;background:none;color:var(--blue)}
+#marketModal .tradeRow .risk{color:var(--negative, #ba2744)}
+#marketModal .tradeTop{position:sticky;top:-24px;z-index:3;background:var(--bg, #f5f8ff);padding-block:12px;margin-block:-12px}
+#marketModal .tradeTop{padding-right:0}
+#marketModal .tradeTop .close{position:static;float:none;flex:none;margin:0}
+#marketModal .orderBox{scroll-margin-top:85px}
+@media(max-width:850px){
+#marketModal .tradeTop{top:-14px}
+#marketModal .close{right:0;top:4px;padding:7px}
+
+.tradeStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#marketModal .tradeStats small{font-size:clamp(.63rem,2.85vw,.8rem)}
+#marketModal .jumpTrade{padding:9px 14px}
+#marketModal .subline{font-size:.72rem}
+}
+@media(max-width:350px){.tradeStats{grid-template-columns:1fr 1fr}.tradeStats>div:last-child{text-align:left}}
+.tickBar{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin:11px 0 0;font-size:.78rem;font-variant-numeric:tabular-nums;font-weight:680}
+.tickFlag{display:inline-flex;gap:6px;align-items:center;color:var(--sub, #53637f)}
+.tickFlag:before{content:'';width:7px;height:7px;border-radius:50%;background:#08a876;box-shadow:0 0 0 3px #07ba8117}
+.tickFlag.lag:before{background:#da8500;box-shadow:0 0 0 3px #da850017}
+.tickQuote{color:var(--blue, #1749c4);font-weight:760;overflow-wrap:anywhere}
+.chartSource:not(:empty){display:block;float:none;margin-top:6px;color:var(--sub, #68738a);font-size:.76rem}
+@media(max-width:480px){.tickBar{font-size:.71rem;gap:4px}.tickFlag{gap:5px}.tickFlag:before{width:6px;height:6px}}

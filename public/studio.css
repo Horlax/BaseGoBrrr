@@ -1,0 +1,158 @@
+#create .title{margin-bottom:20px}
+.launchOn,.chainTrigger,.sheetTitle,.chainChoice,.stockRow,.stockPicker,.logoActions,.logoActions button,.swatches,.editorButtons,.shuffle,.issuerInfo label,.designStyles{display:flex;align-items:center;gap:10px}
+.launchOn{font-weight:780;color:var(--sub);margin:12px 0 24px}
+button.chainTrigger,#chain.chainTrigger,#raceNet.chainTrigger{display:flex;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px 14px;gap:10px;box-shadow:0 2px 3px #22395709;font:750 .94rem DM,sans-serif;line-height:1.2;color:var(--ink)}
+#chain.chainTrigger{padding-block:12px}
+#chain.chainTrigger:hover,.chainTrigger:hover,#raceNet.chainTrigger:hover{border-color:var(--edge, #a5beff);color:var(--blue)}
+#launchChain .chain-logo{height:23px;width:23px}.chainTrigger svg{width:15px;height:15px;flex:none}
+dialog.studioSheet{margin:auto;border:1px solid var(--line, #dce5f5);border-radius:25px;padding:24px;width:min(544px,94vw);max-height:91dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--panel);color:var(--ink);box-shadow:0 24px 120px #07133c48}
+body:has(dialog.studioSheet[open]){overflow:hidden}
+dialog.studioSheet::backdrop{backdrop-filter:blur(8px);background:#0d1b3f78}
+.studioSheet .sheetTitle{justify-content:space-between}
+.studioSheet .sheetTitle h2{margin:0;font-size:1.5rem}
+dialog.studioSheet button{width:auto;margin:0;line-height:1.25}
+.studioSheet button.dismiss{height:36px;width:36px;display:grid;place-items:center;padding:0;font-size:1.45rem;border-radius:50%;font-weight:500}
+.studioSheet p.sheetDescription,.studioSheet p.stockCount{margin:7px 0 17px;color:var(--sub);font-size:.89rem}
+.chainChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.studioSheet button.chainChoice,.studioSheet button.stockRow{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:16px 12px;min-width:0;text-align:left}
+.studioSheet button.chainChoice[aria-pressed=true],.studioSheet button.stockRow[aria-pressed=true],.studioSheet button.chainChoice:hover,.studioSheet button.stockRow:hover{background:var(--selected, #eff5ff);border-color:var(--edge, #93b4ff);color:var(--blue)}
+.chainChoice .chain-logo,.chainChoice>svg:first-child,.stockRow img,.stockFallback{width:34px;height:34px;border-radius:10px;flex:none;object-fit:contain}
+.chainChoice svg:last-child{position:absolute;right:8px;top:8px;width:17px;height:17px;color:var(--blue);stroke-width:3}
+.chainIdentity{flex:1;min-width:0;display:grid;gap:4px}
+.chainIdentity b{font-weight:820;font-size:.95rem}
+.chainIdentity small,.stockRow>small,.stockPicker small{font-size:.78rem;float:none;color:var(--sub, #586987);font-weight:600}
+.stockList{max-height:49dvh;overflow:auto;display:grid;gap:5px}
+.stockList button.stockRow{padding:11px;border-radius:12px}
+.stockFallback{display:grid;place-items:center;background:var(--selected, #e6efff);color:var(--blue)}
+.assetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px;margin:10px 0 0}
+.assetGrid label{margin:0}
+.options span.assetOption{font-size:.88rem;font-weight:800}
+.stockPicker{width:100%;font-size:.92rem;justify-content:flex-start;background:var(--selected, #f1f6ff);border:1px solid var(--line, #deebff);color:var(--blue, #1343c2);margin:10px 0;padding:13px;gap:8px}
+.stockPicker.chosen{border-color:var(--edge, #729cff);background:var(--selected, #e8f0ff)}
+.stockPicker small{margin-left:auto}.stockPicker svg,.logoActions svg,.shuffle svg{width:18px;height:18px;flex:none}
+.pairBottom p.pairNote,.issuerInfo p,#logoStudio p{font-size:.84rem;color:var(--sub);line-height:1.5;margin:9px 0 0}
+.pairStatus{display:block;font-weight:740;color:var(--blue)}
+.assetAddr,.issuerInfo a{color:var(--blue);font-weight:750}
+.issuerInfo{background:var(--caution-bg, #fffbef);border:1px solid #f8e4aa;padding:15px;border-radius:13px;margin-top:12px}
+.issuerInfo label{font-size:.85rem;align-items:start;margin-top:13px}
+.issuerInfo input{width:18px;height:18px;margin:1px 0;flex:none;accent-color:var(--blue)}
+.logoTitle{font-weight:760;font-size:.94rem;margin:22px 0 9px}
+.logoPanel{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px 16px}
+.miniLogo{display:grid;place-items:center;overflow:hidden;position:relative;border:1px dashed var(--edge, #9ebaff);background:linear-gradient(135deg,#f5faff,#e5eeff);border-radius:18px;grid-row:span 2;color:var(--blue)}
+.miniLogo svg{width:35px;height:35px;stroke-width:1.7}
+.miniLogo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.logoActions button{flex:1;justify-content:center;padding:12px 6px;white-space:nowrap;font-size:.9rem;gap:7px}
+#uploadLogo{background:var(--panel);border:1px solid var(--line, #d4deec)}
+#generateLogo{background:var(--selected, #e8efff);border:1px solid var(--line, #d4e4ff);color:var(--blue, #0a47e4)}
+#generateLogo:hover{background:var(--selected, #d9e7ff)}
+.linkArea{position:relative;align-self:end}.linkArea input{margin:0;padding:12px 31px 12px 13px;font-size:.9rem}
+#removeLogo{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:var(--panel);border-radius:7px;padding:3px 9px;font-size:1.15rem}
+dialog.logoEditor{width:min(686px,94vw)}
+.artSpace{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:center;gap:22px}
+.logoCanvas{width:100%;max-width:282px;border-radius:20%;margin:auto;box-shadow:0 7px 21px #12369420}
+.logoTools{width:100%;min-width:0;display:grid;gap:14px}
+.logoTools label{margin:0}.logoTools input{padding:10px;margin-top:4px}
+.logoTools input[type=range]{padding:0;accent-color:var(--blue);height:22px}
+.designStyles{gap:4px;justify-content:space-between}
+.studioSheet .designStyles button{flex:1;padding:10px 6px;font-size:.82rem}
+.designStyles button[aria-pressed=true]{color:white;background:var(--action, #0b4dff)}
+.swatches{justify-content:space-between;gap:6px;padding:4px}
+.logoTools .swatches button{aspect-ratio:1;min-width:26px;flex:1;max-width:35px;border-radius:50%;padding:0}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 5px #0c50ff}
+.logoTools button.shuffle{color:var(--blue);justify-content:center;font-size:.9rem}
+.studioSheet .uploadInfo{margin:18px 0 14px;font-size:.85rem;color:var(--sub)}
+.editorButtons button{flex:1}
+#download{margin:11px 0 0 8px}
+@media(max-width:940px){.logoPanel{grid-template-columns:76px minmax(0,1fr);column-gap:10px}.logoActions button{font-size:.8rem}.stockPicker{font-size:.84rem}.assetGrid{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}}
+@media(max-width:640px){
+ dialog.studioSheet{margin:auto auto 0;padding:20px 16px max(24px,env(safe-area-inset-bottom));width:100vw;max-width:100vw;border-radius:24px 24px 0 0;max-height:93dvh}
+ .chainChoices{grid-template-columns:1fr;gap:6px}.studioSheet button.chainChoice{padding:11px 14px}
+ .chainChoice svg:last-child{right:15px;top:calc(50% - 10px);height:20px;width:20px}
+ .chainIdentity{gap:2px}.chainChoice .chain-logo{width:32px;height:32px}
+ .artSpace{grid-template-columns:1fr;gap:15px}.logoCanvas{max-width:min(46vw,26dvh)}
+ .logoTools{gap:11px}.uploadInfo{font-size:.8rem}
+ #chain.chainTrigger{padding:9px;gap:4px}#raceNet.chainTrigger{padding:8px 10px;font-size:.84rem;gap:5px}
+ #raceNet .chain-label{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .launchOn{font-size:.91rem;margin:13px 0 17px}#create .title{margin-bottom:0}
+ .launchOn .chainTrigger{padding:10px 13px}.logoPanel{grid-template-columns:55px minmax(0,1fr)}
+ .miniLogo{grid-row:auto}.miniLogo svg{width:25px;height:25px}
+ .linkArea{grid-column:1/-1}.logoActions{gap:6px}.logoActions button{font-size:.84rem;padding:14px 4px;gap:4px}
+ .logoActions svg{height:16px;width:16px}.stockPicker small{font-size:.73rem}.assetGrid{grid-template-columns:repeat(auto-fit,minmax(75px,1fr))}
+}
+@media(max-width:385px){.logoActions svg{display:none}.logoActions button{font-size:.79rem}#chain.chainTrigger{padding:8px 6px}.stockPicker{flex-wrap:wrap}.editorButtons button{padding:12px 8px;font-size:.9rem}}
+.linkArea input:placeholder-shown{padding-right:9px}
+@media(max-width:540px){.linkArea input:placeholder-shown{font-size:.83rem}}
+.pickList{display:grid;gap:9px}
+.pickTrigger,.studioSheet button.pickCard,.raceTools button.pickTrigger{display:flex;align-items:center;gap:13px;min-width:0;width:100%;text-align:left;padding:13px 15px;border-radius:15px;background:var(--panel);border:1px solid var(--line, #d8e1f0);color:var(--ink);transition:border-color .15s,background .15s}
+.pickTrigger{margin:9px 0 0}
+.pickText{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.pickText b{font-size:.98rem;line-height:1.28;font-weight:820}
+.pickText small{font:560 .82rem/1.35 DM,Arial,sans-serif;float:none;color:var(--sub)}
+.pickBadge{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;background:var(--selected, #edf3ff);color:var(--blue, #124cef);border-radius:12px}
+.pickBadge svg{width:20px;height:20px}
+.tokenMark{border-radius:50%;object-fit:contain;flex:none;background:white;box-shadow:0 0 0 1px #152d6010;vertical-align:middle}
+.tokenMark[data-asset=ETH]{background:#edf0fc;padding:2px}
+.tokenMark[data-asset=SOL]{background:#0c0f16;padding:3px}
+.tokenMark[data-asset=BNKR]{background:#fcf6ed;padding:1px}
+.pickTrigger>.tokenMark,.pickCard>.tokenMark{width:37px;height:37px}
+#pair{gap:7px}
+#pair .tokenMark{width:20px;height:20px}
+.pickTrigger>svg,.pickCard>svg{width:18px;height:18px;flex:none;color:var(--sub, #596987)}
+.pickCard>svg:last-child{transform:rotate(-90deg)}
+.pickTrigger:hover,.studioSheet button.pickCard:hover,.raceTools button.pickTrigger:hover{background:var(--control, #f6f9ff);border-color:var(--edge, #90afff)}
+.studioSheet button.pickCard[aria-pressed=true]{background:var(--selected, #edf4ff);border-color:var(--edge, #94b6ff);color:var(--blue, #114ce6)}
+.studioSheet .pickCard[aria-pressed=true]>svg{transform:none;color:var(--blue, #114ce6);stroke-width:3}
+.pickCard[aria-pressed=true] .pickBadge{background:var(--panel)}
+.raceTools button.pickCompact{width:auto;gap:12px;margin:0;padding:10px 13px}
+.raceTools button.pickCompact b{font-size:.9rem}
+.report .pickTrigger{display:flex;margin:12px 0 4px;max-width:360px}
+#pairControl .pairNote,#split,#opening{font-size:.85rem;color:var(--sub);line-height:1.48;margin-top:9px}
+#pairControl .pairNote .assetAddr{display:inline-block;margin-left:4px}
+.stockRow>svg{width:17px;height:17px;color:var(--blue);flex:none}
+@media(max-width:640px){
+ .pickTrigger,.studioSheet button.pickCard{padding:12px;gap:10px}
+ .pickList{gap:7px}
+ .pickText b{font-size:.94rem}
+ .pickText small{font-size:.81rem}
+ .pickBadge,.pickTrigger>.tokenMark,.pickCard>.tokenMark{flex-basis:35px;width:35px;height:35px}
+}
+
+/* On-device meme logo editor */
+.logoTitle{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.logoTitle small{float:none}
+.logoTitle #designLogo{margin-left:auto;color:var(--blue);font-size:.8rem;font-weight:740;padding:1px 0}
+
+#create .memeIntro{margin-top:10px;color:var(--sub);font-size:.84rem}
+dialog.memeStudio{max-width:490px}
+.memeStudio .memeLabel{display:block;margin:0;font-size:.88rem}
+.memeStudio input{margin-top:6px;padding:11px 13px}
+.memeBar,.memeShuffle{display:flex;align-items:center;gap:6px}
+.memeBar{justify-content:space-between;margin:12px 0 9px}
+.memeStudio .memeHint{margin:0;color:var(--ink);font-weight:770;font-size:.9rem}
+.memeStudio .memeShuffle{color:var(--blue);font-size:.84rem;padding:8px 11px;background:var(--selected)}
+.memeShuffle svg{width:15px;height:15px}
+.memeStudio button:disabled{cursor:default}
+.memeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:min(100%,44dvh,346px);margin:auto}
+.memeStudio .memeCard{display:block;width:100%;aspect-ratio:1;position:relative;padding:3px;border:2px solid transparent;border-radius:19px;background:none;line-height:0}
+.memeStudio .memeCard:hover{border-color:var(--edge)}
+.memeStudio .memeCard[aria-pressed=true]{border-color:var(--focus)}
+.memeCard canvas{display:block;aspect-ratio:1;width:100%;height:auto;border-radius:14px;background:var(--field)}
+.memeCheck{display:none;position:absolute;top:9px;right:9px;color:#fff;background:var(--action);border:2px solid white;border-radius:50%;padding:3px;box-shadow:0 1px 6px #06143155}
+.memeCheck svg{width:13px;height:13px;stroke-width:3}
+.memeCard[aria-pressed=true] .memeCheck{display:flex}
+.memeSample{grid-column:1/-1;display:flex;padding:20px 6px;align-items:center;justify-content:center;border-radius:18px;background:var(--selected)}
+.memeSample img{width:31%;object-fit:contain;transform:rotate(-10deg)}
+.memeSample img+img{transform:rotate(7deg)}
+.memeSample img:last-child{transform:rotate(13deg)}
+.memeStudio .memeStatus{color:var(--sub);font-size:.86rem}
+.memeStudio .memeStatus:empty{display:none}
+.memeStudio .editorButtons{margin:15px 0 0}
+.memeStudio .memeNotice{margin:12px 0 6px;font-size:.8rem;line-height:1.4;text-align:center}
+.memeStudio .plain{display:block;margin:auto!important;color:var(--blue);font-weight:730;font-size:.82rem}
+@media(max-width:640px){
+ dialog.memeStudio{max-width:100vw}
+ .memeStudio .sheetDescription{margin-bottom:10px!important}
+ .memeGrid{gap:5px;max-width:min(100%,40dvh,340px)}
+ .memeStudio .memeBar{margin:7px 0}
+ .memeStudio .editorButtons{margin-top:8px}
+}

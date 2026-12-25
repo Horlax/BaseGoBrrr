@@ -1,0 +1,33 @@
+.launchOn{flex-wrap:wrap}
+#planReserve:not([hidden]){display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:13px;background:var(--panel);color:var(--blue);padding:11px 14px;font-size:.94rem;min-height:47px}
+#planReserve:hover{border-color:var(--edge)}
+#planReserve svg,.rsActions svg{width:18px;height:18px}
+.reserveBody{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.reserveBody [hidden]{display:none!important}
+.reserveBody .rsHero{background:linear-gradient(125deg,#0d51fd,#1433a6);color:#fff;border-radius:18px;padding:18px 20px;overflow-wrap:anywhere}
+.reserveBody .rsTag{text-transform:uppercase;font-size:.78rem;letter-spacing:.1em;font-weight:750}
+.reserveBody .rsHeadline{display:block;letter-spacing:-.04em;font-weight:850;font-size:clamp(1.35rem,5vw,1.72rem);margin:6px 0;color:white;line-height:1.15}
+.rsBar{display:flex;height:8px;overflow:hidden;border-radius:8px;background:#ffffff36;margin:15px 0 10px}
+.rsBar i{background:#ffdb74}
+.rsBar i+i{background:#79f6ce}
+.rsHero.rsGap{background:linear-gradient(125deg,#853216,#692148)}
+.rsCaption{font-size:.92rem;line-height:1.45}
+.rsTabs,.rsActions,.rsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rsTabs{background:var(--field);border:1px solid var(--line);border-radius:14px;gap:3px;padding:4px}
+.reserveSheet .rsTabs button{color:var(--sub);border:0;background:transparent;padding:10px 3px;font-size:.91rem;box-shadow:none}
+.reserveSheet .rsTabs button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 6px #162e671c;color:var(--blue);border-radius:10px}
+.rsWide{grid-column:1/-1}
+.reserveBody label{margin:0;font-size:.9rem;display:block;font-weight:700;color:var(--ink)}
+.reserveBody input{font-variant-numeric:tabular-nums;margin-top:6px;font-size:1rem;padding:12px;width:100%;min-width:0;color:var(--ink);background:var(--field);border:1px solid var(--line)}
+.reserveBody p{font-size:.9rem;line-height:1.5;margin:0;color:var(--sub)}
+.reserveBody details{padding:12px 0 0;border:0;border-top:1px solid var(--line);margin:0}
+.reserveBody details summary{font-weight:760;color:var(--ink);font-size:1rem;cursor:pointer}
+.reserveBody details[open]>*+*{margin-top:12px}
+.rsScroll{max-height:215px;overflow:auto}
+.rsScroll table{font-size:.875rem;text-align:right;width:100%;font-variant-numeric:tabular-nums}
+.rsScroll th,.rsScroll td{padding:5px 4px}
+.rsScroll th{position:sticky;top:0;background:var(--panel);color:var(--sub)}
+tr.rsGap td:last-child{color:var(--negative,#b23136)}
+.reserveSheet .rsActions button,.reserveSheet .rsCheck{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.93rem;padding:12px 6px;min-height:44px}
+.reserveSheet .rsCheck{width:100%}
+@media(max-width:460px){dialog.studioSheet.reserveSheet{padding:18px 16px}.reserveBody .rsHero{padding:16px}.rsGrid{gap:10px}.reserveBody label{font-size:.875rem}}

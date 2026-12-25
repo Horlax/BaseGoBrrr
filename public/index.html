@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><script>try{const t=localStorage.getItem('brrr:appearance');if(t==='midnight'||t==='dark'){document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='midnight'?'#050810':'#070707'}}catch{}</script><title>BaseGoBrrr • Multichain launchpad</title><link rel="icon" href="brrr.png"><link rel="stylesheet" href="styles.css"><script type="module" src="main.js"></script><link rel="stylesheet" href="brand.css"><link rel="stylesheet" href="trade.css"><link rel="stylesheet" href="overview.css"><link rel="stylesheet" href="rules.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="appearance.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="archivo.woff2"><link rel="stylesheet" href="reserve.css"></head>
+<body class="loading"><header><div class="bar"><a href="#home" class="brand" aria-label="BaseGoBrrr home"><span class="face" aria-hidden="true"><b></b></span><span>Base<span class="blue">GoBrrr</span></span></a><nav><a class="on" href="#home">Discover</a><a href="#create">Create</a><a href="#explore">Launch feed</a><a href="#studio">My launches</a><a href="#rules">Rules</a></nav><div class="connect"><button type="button" id="appearance" aria-haspopup="dialog" aria-label="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 2.8a9.2 9.2 0 0 0 0 18.4Z" fill="currentColor" stroke="none"/></svg></button><button id="chain" aria-label="Launch network"></button><button id="wallet" disabled><svg viewBox="0 0 24 24"><path d="M20 9V7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-5M21 11h-5a2 2 0 0 0 0 4h5z"/></svg><span>Connect<span class="walletWord"> wallet</span></span></button></div></div></header>
+<div class="tape" id="tape" hidden><div class="tapeInner"><div class="tapeTag"><span data-icon="zap"></span>Trending</div><div id="scrollTape"></div></div></div>
+<main>
+<section id="home">
+<div class="hero">
+<div class="heroArt" aria-hidden="true"><div class="rays"></div><div class="halo"></div><div class="bling b1"></div><div class="bling b2"></div><div class="bling b3"></div><div class="bling b4"></div><img src="brrr.png" fetchpriority="high" alt=""></div>
+<div class="heroCopy">
+<h1>Launch a coin.<br><em>Go brrr<span>.</span></em></h1>
+<p>Pick a chain, create your coin and earn creator fees.<br> Launch for <b>$0.20</b> plus network and protocol costs.</p>
+<div class="heroActions"><a href="#create" class="primary" data-icon="rocket">Launch a coin</a><button id="how" disabled data-icon="circle-play">How it works</button></div>
+</div>
+</div>
+<div class="market">
+<div class="toolrow"><h2>Discover coins</h2><div class="find"><span data-icon="search"></span><input id="query" type="search" placeholder="Search coins or address" aria-label="Search market by name, ticker or contract address" autocomplete="off" maxlength="100"></div></div>
+<div class="filterrow">
+<div class="filters" aria-label="Market filters"><button aria-pressed="true" data-sort="trending" data-icon="flame">Trending</button><button aria-pressed="false" data-sort="new" data-icon="clock-3">New</button><button aria-pressed="false" data-sort="volume" data-icon="chart-no-axes-column">Top volume</button><button aria-pressed="false" data-sort="saved" data-icon="star">Saved</button></div>
+<div class="marketTools"><details id="marketNetworks"><summary><span id="marketLabel"></span><span data-icon="chevron-down"></span></summary><div id="marketChoices"></div></details><button id="reload" aria-label="Refresh markets" title="Refresh markets" data-icon="refresh-cw"></button></div>
+</div>
+<div id="list" aria-live="polite"></div>
+<div id="marketNote"></div><button id="more" hidden>Show more coins</button>
+<div class="credits">Market data from <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener noreferrer">GeckoTerminal</a>. Listings include coins launched elsewhere. Verify contracts before trading.</div>
+</div>
+</section>
+<p id="loading" role="status">Loading launch settings…</p>
+<section id="create" hidden>
+<div class="title"><h1>Launch a coin<span>.</span></h1><p>Choose your network and enter your token details.</p></div>
+<div class="launchOn">Launch on <button id="launchChain" aria-label="Select launch network"></button><a hidden id="planReserve" href="#create/reserve"><span data-icon="coins"></span>Reserve planner</a></div>
+<form method="dialog" id="form" class="layout">
+<div class="fields">
+<div class="panel">
+<h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4m0 10v4M3 12h4m10 0h4"/></svg>Token details</h2>
+<div class="grid"><label>Token name<input name="name" placeholder="e.g. Moon Club" maxlength="40" required autocomplete="off"></label><label>Ticker<div class="prefix"><b>$</b><input name="symbol" placeholder="MOON" required pattern="[A-Za-z0-9]{1,10}" maxlength="10" autocomplete="off"></div></label></div>
+<div id="logoStudio"><div class="logoTitle">Token logo <small>Optional</small><button type="button" class="plain" id="designLogo">Design by hand</button></div>
+<div class="logoPanel"><div class="miniLogo"><span data-icon="sparkles"></span><img id="thumb" alt="Current token logo" hidden></div>
+<div class="logoActions"><button type="button" id="uploadLogo">Upload photo</button><button type="button" id="generateLogo">Meme AI</button></div>
+<input type="file" id="logoFile" hidden accept="image/png,image/jpeg,image/webp">
+<div class="linkArea"><input aria-label="Logo link" name="image" placeholder="Or paste an HTTPS or IPFS logo link" maxlength="320"><button id="removeLogo" aria-label="Remove logo from draft" type="button" hidden>×</button></div></div>
+<p class="memeIntro">Meme AI turns your token name into four free logo ideas.</p><p id="logoNote" role="status"></p></div>
+<label>Description <small id="count">0 / 400</small><textarea name="description" maxlength="400" rows="3" placeholder="What makes your token special?"></textarea></label>
+<details><summary>Social links <small>Optional</small></summary><label>Website<input name="website" type="url" placeholder="https://" maxlength="220"></label><div class="grid half"><label>X profile<input name="x" type="url" placeholder="https://x.com/" maxlength="200"></label><label>Telegram<input name="telegram" type="url" placeholder="https://t.me/" maxlength="200"></label></div></details>
+</div>
+<div class="panel"><h2><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/></svg>Launch settings</h2>
+<fieldset id="pairControl"><legend>Pair with</legend><input hidden name="pair" autocomplete="off"><button type="button"></button><p class="pairNote"></p></fieldset>
+<fieldset><legend>Buy and sell tax</legend><input hidden name="tax" value="1" autocomplete="off"><button type="button" id="rates"></button><p id="split"></p></fieldset>
+<label id="initial"><span id="firstLabel">First buy in ETH</span> <small>Optional</small><input name="buy" inputmode="decimal" placeholder="0.00" pattern="[0-9]+([.][0-9]{1,18})?" maxlength="26"><p>Buy in the launch transaction with 1% slippage protection. This uses Clanker’s upgradeable router.</p></label>
+<fieldset><legend>Opening protection</legend><input hidden name="protection" value="on" autocomplete="off"><button id="protectChoice" type="button"></button></fieldset><p id="opening">Checking the opening fee…</p>
+<details id="team"><summary>Split creator rewards</summary><p>Share earnings with up to six other wallets. Each wallet controls its own reward slot. Leave this empty to keep the full creator share.</p><div id="teamRows"></div><button type="button" id="addWallet">+ Add wallet</button><p id="teamBalance"></p></details>
+<p class="lockNote">Check your name and ticker. Both are permanent after launch.</p>
+</div></div>
+<aside>
+<div class="panel ticket">
+<div class="art"><span class="tag">Token preview</span><div id="logo"><img alt="" id="photo" hidden><b id="letters">?</b></div></div>
+<div class="body"><div class="identity"><h2 id="coin">Your token</h2><span id="ticker">$TICKER</span></div><p id="bio" hidden></p>
+<div class="metrics">
+<div>Network <strong><span id="network-logo"></span><span id="networkName">Base mainnet</span></strong></div><div>Total supply <strong id="supply">Checking…</strong></div><div>Trading pair <strong id="pair">ETH</strong></div><div><span id="taxLabel">Buy / sell tax</span> <strong id="tax">1% / 1%</strong></div><div><span id="feeLabel">BaseGoBrrr launch fee</span> <strong id="fee">$0.20</strong></div><div><span id="protocolFeeLabel">Protocol fee</span> <strong id="protocolFee">Checking…</strong></div>
+</div><button class="primary" id="review" disabled>Review launch</button><p class="note" id="health" role="status">Checking network…</p>
+</div></div>
+<p class="footnote">Powered by <b>Clanker V5</b> · Uniswap v4</p>
+<button class="plain" id="clear" type="button">Clear draft</button>
+</aside></form></section>
+<section id="explore" hidden><div class="title"><h1>Explore Base<span>.</span></h1><p>Recent Clanker V5 launches across Base. Anyone can launch a token. Verify the address before trading.</p></div><form id="lookup" class="search"><input aria-label="V5 token or transaction" placeholder="Paste a V5 token address or launch transaction hash" required pattern="0x([a-fA-F0-9]{40}|[a-fA-F0-9]{64})"><button class="primary">Look up</button></form><div id="feed" class="panel"></div></section>
+<section id="studio" hidden><div class="title"><h1>My launches<span>.</span></h1><p>View launch receipts from this browser and claim rewards for your connected wallet.</p></div><div class="layout"><div class="panel" id="history"></div><div class="panel" id="rewards"></div></div></section>
+<section id="token" hidden><div id="record"></div></section>
+<section id="rules" hidden></section><noscript>Enable JavaScript to connect your wallet.</noscript>
+</main>
+<footer><span>BaseGoBrrr on Base</span><a href="https://basescan.org/address/0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0" target="_blank" rel="noopener">V5 factory</a><button id="help" class="plain">How it works</button><a target="_blank" rel="noopener" href="https://github.com/Horlax">Built by Horlax</a></footer>
+<dialog id="marketModal"><button class="plain close" aria-label="Close market details" data-icon="x"></button><div id="marketDetails"></div></dialog><dialog id="modal"><button class="plain close" aria-label="Close">×</button><div id="content"></div></dialog><div role="status" id="alert" hidden></div></body></html>

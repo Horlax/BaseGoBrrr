@@ -1,0 +1,116 @@
+#token{padding:0 0 34px}
+#record{max-width:1110px;padding:0;min-height:60vh}
+#record>p:first-child{margin:40px 0}
+.ovNav,.ovNav button,.ovBanner,.ovIdentity,.ovBadges,.ovActions,.ovActions button,.ovCard h2,.ovTicker,.ovDelta,.ovLine,.ovSides,.ovLinks,.ovLink,.ovPending button{display:flex;align-items:center;gap:10px}
+.ovNav{margin:19px 0 14px;justify-content:space-between}
+.ovNav button{padding:5px 0;background:none;color:var(--sub);font-size:.89rem;gap:6px}
+.ovNav button:hover{color:var(--blue)}
+.ovNav svg,.ovLink svg{width:16px;height:16px}
+.ovBanner,.ovCard{border:1px solid var(--line);background:var(--panel);border-radius:22px;padding:24px;box-shadow:var(--shadow);min-width:0}
+.ovBanner{justify-content:space-between;gap:20px;background:linear-gradient(106deg,#fff 17%,#edf4ff 83%,#e3edff);padding:27px}
+.ovIdentity{gap:21px;min-width:0}
+.ovIdentity .coinImg:not(.mini){height:80px;width:80px;border-radius:21px;font-size:1.65rem}
+.ovIdentity .coinImg img.coinPic{border-radius:inherit}
+.ovName{min-width:0}
+.ovTicker{flex-wrap:wrap;gap:5px 12px}
+.ovTicker h1{font:850 clamp(1.6rem,3.15vw,2.25rem)/1.08 DM,Arial,sans-serif;color:var(--ink);margin:0;letter-spacing:-.052em;overflow-wrap:anywhere}
+.ovTicker span{font-size:1.07rem;font-weight:750;color:var(--sub);overflow-wrap:anywhere}
+.ovBadges{gap:6px 11px;color:var(--sub);font-size:.88rem;font-weight:650;margin-top:9px;flex-wrap:wrap}
+.ovBadges .chain-label{gap:6px;display:inline-flex;align-items:center}
+.ovBadges .chain-logo{width:17px;height:17px}
+.ovBadges>span+span{border-left:1px solid var(--line, #ccd7e9);padding-left:11px}
+.ovIdentity>.iconButton{align-self:flex-start;margin-top:3px}
+.ovIdentity>.iconButton svg{width:23px;height:23px}
+.ovActions{flex:none;flex-direction:row-reverse;flex-wrap:wrap;max-width:49%;gap:12px}
+.ovActions button{justify-content:center;padding:14px 19px;border-radius:13px;min-height:51px;font-size:.97rem;overflow-wrap:anywhere}
+.ovActions button:not(.primary){background:var(--panel);border:1px solid var(--line, #d8e1ef)}
+.ovActions .primary{min-width:176px;max-width:100%}
+.ovGrid{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.ovLeft,.ovRight{display:flex;flex-direction:column;gap:18px;min-width:0}
+.ovGraph{padding-bottom:19px}
+.ovValue{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:1px 14px;margin:0 0 16px}
+.ovCaption{grid-column:1/-1;font-size:.88rem;font-weight:650;color:var(--sub)}
+.ovAmount{font:850 clamp(2.1rem,3.8vw,2.75rem)/1.2 DM,Arial,sans-serif;letter-spacing:-.058em;overflow-wrap:anywhere}
+.ovDelta{font-size:.82rem;color:var(--sub);font-weight:650;gap:8px}
+.ovDelta span{font-size:.92rem;font-weight:820;padding:4px 8px;border-radius:8px}
+.ovDelta .gain{background:var(--positive-bg, #e3faf1)}.ovDelta .loss{background:var(--negative-bg, #ffedf0)}
+.ovPlot{border-top:1px solid var(--line, #e9eef7);padding-top:14px}
+.ovPlot .chartModes{gap:5px}
+.ovPlot .chartModes button{font-size:.83rem;padding:6px 11px;border-radius:8px}
+.ovPlot .chartModes button[aria-pressed=true]{background:var(--action, #0b4dff);color:white}
+.ovPlot .plot{height:clamp(240px,34vh,325px)}
+.ovPending{min-height:192px;border-radius:14px;background:var(--field, #f7faff);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:20px;text-align:center;color:var(--sub);font-size:.9rem}
+.ovPending b{font-size:1.15rem;color:var(--ink)}
+.ovPending button{margin-top:8px;padding:8px 11px;color:var(--blue);gap:6px}
+.ovPending>svg{color:var(--blue);width:28px;height:28px}
+.ovCard h2,.ovTrades h3{margin:0 0 12px;letter-spacing:-.038em;font-size:1.22rem;font-weight:840}
+.ovCard h2 svg{color:var(--blue)}
+.ovLine,.ovSides{justify-content:space-between}
+.ovLine{padding:10px 0;border-bottom:1px solid var(--line, #eef2f8);font-size:.925rem}
+.ovLine>span{color:var(--sub);flex:none}
+.ovLine>b{text-align:right;font-weight:770;overflow-wrap:anywhere;min-width:0}
+.ovLine:last-child{border-bottom:0;padding-bottom:0}
+.ovBreakdown:not(:empty){border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.ovSides{font-size:.87rem;font-weight:780;margin:8px 0}
+.ovBar{height:7px;border-radius:8px;background:#fa637a;overflow:hidden}
+.ovBar div{height:100%;background:#00b487}
+.ovCard p,.ovFoot{color:var(--sub);font-size:.94rem;line-height:1.65;margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.ovFoot{margin:22px auto 0;text-align:center;font-size:.79rem}
+.ovLinks:not(:empty){margin-top:14px;flex-wrap:wrap}
+#record .ovLinks a{display:inline-flex;text-decoration:none;background:var(--selected, #eff5ff);padding:7px 11px;border-radius:9px;font-weight:760;font-size:.84rem;gap:6px;overflow-wrap:anywhere}
+.ovContract code{background:var(--field, #f5f8fd);border-radius:10px;padding:11px;line-height:1.55;font-size:.83rem;word-break:break-all}
+.ovContract .ovLine{font-size:.83rem}
+.ovContract .ovLinks+.ovLine{margin-top:12px}
+.ovTrades h3{margin:0}
+.ovTrades small{float:none}
+#marketModal .tradeBack{background:var(--selected, #e6eeff);padding:9px 11px;font-size:.86rem;color:var(--blue);flex:none}
+@media(max-width:920px){
+.ovActions{max-width:42%;flex-direction:column}
+.ovActions button{width:100%}
+.ovCard{padding:17px}
+.ovGrid{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:13px}
+}
+@media(max-width:760px){
+.ovNav{margin:10px 0}
+.ovNav button{font-size:.83rem}
+.ovBanner{flex-direction:column;padding:16px;gap:17px;border-radius:18px}
+.ovIdentity{width:100%;gap:14px}
+.ovIdentity .coinImg:not(.mini){width:59px;height:59px;border-radius:15px;font-size:1.12rem}
+.ovIdentity>.iconButton{margin-left:auto}
+.ovTicker{display:block}
+.ovTicker h1{font-size:1.43rem}
+.ovTicker span{font-size:.9rem}
+.ovBadges{margin-top:4px;font-size:.75rem;gap:5px 7px}
+.ovBadges>span+span{padding-left:7px}
+.ovActions{width:100%;max-width:none;gap:10px}
+.ovActions button{font-size:.96rem;min-height:44px;padding:11px}
+.ovActions button:not(.primary){font-size:.86rem;padding:8px;min-height:38px}
+.ovActions button svg{width:17px;height:17px}
+.ovGrid{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+.ovLeft,.ovRight{display:contents}
+.ovGraph{order:1}.ovMarket{order:2}.ovAbout{order:3}.ovContract{order:4}.ovTrades{order:5}
+.ovCard{border-radius:18px;padding:16px}
+.ovValue{margin-bottom:12px}
+.ovCaption{font-size:.81rem}
+.ovAmount{font-size:2rem}
+.ovDelta{gap:5px;font-size:.76rem}
+.ovDelta span{padding:3px 5px;font-size:.81rem}
+.ovPlot .chartModes button{padding:6px 8px;font-size:.76rem}
+.ovPlot .plot{height:205px}
+.ovPlot .chartBar{font-size:.76rem}
+.ovCard h2{font-size:1.12rem}
+.ovLine{font-size:.89rem}
+#marketModal .tradeBack{padding:8px;font-size:.78rem}
+#marketModal .jumpTrade{display:none}
+}
+@media(max-width:380px){
+.ovPlot .chartModes button{padding:6px}
+.ovPlot .chartModes{gap:3px}
+.ovDelta{flex-wrap:wrap}
+#marketModal .tradeBack{font-size:0}
+#marketModal .tradeBack:before{content:'←';font-size:1.1rem}
+}
+.ovTrades{grid-area:auto}
+.ovGraph .chartSource{float:none}
+.row .ovOpen{padding:0;background:transparent;display:flex;font-size:inherit;text-align:left;color:var(--ink);font-weight:inherit}
+.row .ovOpen:hover{color:var(--blue)}

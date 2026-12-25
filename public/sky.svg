@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 200">
+<defs>
+<radialGradient id="a" cx=".8" cy="1" r="1"><stop stop-color="#7bf8ea"/><stop offset=".32" stop-color="#4564ff"/><stop offset=".67" stop-color="#23287c"/><stop offset="1" stop-color="#131940"/></radialGradient>
+<linearGradient id="b" x1="0" x2=".85" y2=".6"><stop stop-color="white"/><stop offset=".4" stop-color="#d7e6ff"/><stop offset=".69" stop-color="#8da8ff"/><stop offset="1" stop-color="#414bc6"/></linearGradient>
+<linearGradient id="c" x2="1" y2=".3"><stop stop-color="#6c81ff"/><stop offset=".5" stop-color="#1f30cd"/><stop offset="1" stop-color="#080f57"/></linearGradient>
+<linearGradient id="d" x2="0" y2="1"><stop stop-color="white"/><stop offset=".18" stop-color="#b5fff1"/><stop offset="1" stop-color="#8de9ff" stop-opacity="0"/></linearGradient>
+<pattern id="e" width="119" height="68" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="9" cy="26" r="1"/><circle cx="57" cy="59" r=".7"/><circle cx="82" cy="20" r="1.1"/><circle cx="94" cy="37" r=".45"/><circle cx="15" cy="63" r=".55"/></g></pattern>
+</defs>
+<path fill="url(#a)" d="M0 0h500v200H0z"/><path fill="url(#e)" opacity=".7" d="M0 0h500v200H0z"/>
+<g fill="none" stroke="#b4d8ff" opacity=".38" transform="rotate(-17 270 150)"><ellipse cx="270" cy="150" rx="325" ry="49"/><ellipse cx="270" cy="150" rx="370" ry="72"/><ellipse cx="270" cy="150" rx="405" ry="87"/></g>
+<g fill="#bcfff4"><path d="m212 46 2 8 8 2-8 2-2 8-2-8-8-2 8-2zM457 104l2 9 9 2-9 2-2 9-2-9-9-2 9-2z"/><circle cx="164" cy="141" r="5"/><circle cx="279" cy="25" r="3"/></g>
+<g transform="translate(375 83)rotate(43)"><path fill="url(#d)" d="M-13 49h26L3 245H-4Z"/><path fill="url(#d)" d="M-7 48H7L0 175Z"/>
+<path fill="url(#c)" d="M-23 1Q-53 26-42 64L-14 39h28l28 25Q53 26 23 1Z"/><path fill="#19227e" d="M-22 31h44l-6 22h-32z"/>
+<path fill="url(#b)" d="M0-85Q-42-38-23 39H23Q42-38 0-85Z"/><path fill="url(#c)" d="M0-85Q-16-67-23-41Q0-35 23-41Q15-68 0-85"/>
+<circle cy="-12" r="17" fill="url(#c)"/><circle cy="-12" r="12" fill="#0e1843" stroke="#becaff" stroke-width="2"/><path d="M-7-12Q-7-19 1-19" stroke="#b0fff4" stroke-width="3" fill="none"/>
+<path fill="url(#c)" d="m0 9 7 27-7 32-7-32z"/></g></svg>
