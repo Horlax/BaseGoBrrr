@@ -1,6 +1,19 @@
 import {encodeFunctionData,isAddressEqual} from 'viem'
 import {EVM_TREASURY,checkQuote} from './fees.js'
-export {requireAtomic} from './wallet-check.js'
+import {requireAtomic} from './wallet-check.js'
+export {requireAtomic}
+export const directLaunch=chainId=>chainId===8453
+export async function checkLaunchWallet(wallet,owner,chainId){
+ if(wallet.chain.id!==chainId)throw Error('Wallet network mismatch.')
+ if(directLaunch(chainId))return 'direct'
+ return requireAtomic(wallet,owner,chainId)
+}
+export function directRequest(request,owner,chain,factory,quote){
+ if(!directLaunch(chain.id)||quote?.amount!==0n||!isAddressEqual(request.account,owner)||
+    !isAddressEqual(request.address,factory)||!['createLaunch','createLaunchAndBuy'].includes(request.functionName))
+  throw Error('Invalid Base launch. Review again.')
+ return {account:owner,chain,to:factory,value:request.value,data:encodeFunctionData(request)}
+}
 export function launchCalls(request,quote,factory){
  checkQuote(quote)
  if(!isAddressEqual(request.address,factory))throw Error('Unexpected launch factory.')

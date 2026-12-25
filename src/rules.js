@@ -1,6 +1,7 @@
 import {pickChain,chainTrigger,choice} from './chooser.js'
 import {moderation,removed} from './community.js'
-import {opening,split} from './team.js'
+import {basePercent,tradeSplit} from './revenue.js'
+import {opening} from './team.js'
 import {levels,level,standings} from './rankings.js'
 import {networks,net} from './networks.js'
 import {icon} from './icons.js'
@@ -11,16 +12,20 @@ export function bindPolicy(p){policy=p;estimate()}
 function estimate(){
  const rate=+$('#estimateRate').value,volume=+$('#estimateVol').value,share=+$('#estimateShare').value
  const valid=volume>=0&&volume<=1e12&&$('#estimateVol').value!==''
- const {creator,protocol}=split(rate,policy||{protocolFeeConfiguration:{protocolTaxShare:1e7,minimumProtocolFeeRate:5e5,maximumProtocolFeeRate:1e6}})
+ const settings=policy||{protocolFeeConfiguration:{protocolTaxShare:1e7,minimumProtocolFeeRate:5e5,maximumProtocolFeeRate:1e6}}
+ const example=!net.chain||net.key==='base'
+ const shareRate=example?basePercent:0
+ const {creator,protocol,platform}=tradeSplit(rate,settings,shareRate)
  const value=percent=>valid?usd(volume*percent/100):'—'
  $('#earnings').textContent=value(creator*share/100)
- $('#calcLabel').textContent=policy?net.name+' · Clanker V5 launch settings':'Base V5 example · live settings unavailable'
+ $('#calcLabel').textContent=policy?net.name+' · Clanker V5 launch settings':net.name+' · sample fee policy, live settings unavailable'
  if(!net.chain)$('#calcLabel').textContent='Base V5 example · Solana uses Pump.fun fees'
  $('#rateText').textContent=rate+'%'
  $('#shareText').textContent=share+'%'
  $('#yourRate').textContent=valid?+(creator*share/100).toFixed(6)+'% of regular volume':'Enter volume from $0 to $1 trillion.'
  $('#coEarnings').textContent=value(creator*(100-share)/100)
  $('#clankerCut').textContent=value(protocol)
+ $('#platformCut').textContent=value(platform)
  $('#openingGuide').textContent=(policy?opening(policy):'Base example · 99% total at launch, falling to the regular tax over 20 seconds')+'. This applies to buys and sells when enabled. Clanker gets the extra fee. The launch transaction’s creator buy is exempt. Bots can still trade.'
 }
 export function heatTag(c,el){
@@ -47,7 +52,7 @@ export function installRules(ui){
  <label>Your share of creator rewards <b id="shareText"></b><input type="range" id="estimateShare" min="1" max="100" value="100"></label>
  <div class="cut"><span>Co-creators</span><b id="coEarnings"></b></div>
  <div class="cut"><span>Clanker</span><b id="clankerCut"></b></div>
- <div class="cut"><span>BaseGoBrrr trading fee</span><b>$0.00</b></div>
+ <div class="cut"><span>BaseGoBrrr rewards</span><b id="platformCut"></b></div>
  <p>Estimates exclude opening fees, claim costs and price changes. Actual rewards depend on trading activity. This calculator leaves your draft unchanged.</p>
  <a class="primary" href="#create">Launch a coin</a>
  </div></div>
@@ -67,9 +72,9 @@ export function installRules(ui){
  <p class="raceTerms">Rankings cover the new and trending pools we track on GeckoTerminal, including launches elsewhere. We use one pool per coin and favor higher 24h volume. Missing market caps are excluded from cap races. Rankings carry no prizes or endorsement.</p>
  </div>`
  const guide=[
- ['rocket','Start with a wallet','No whitelist or platform token required. Pay about $0.20 in the network currency on a successful launch, plus any protocol charges. Gas can apply even if a launch fails. EVM wallets must support atomic batches.'],
+ ['rocket','Start with a wallet','Base has a $0 platform launch fee and uses one wallet transaction. Other networks charge about $0.20 per successful launch. Other EVM networks require atomic batches. Gas, protocol charges and optional purchases are separate. Failed transactions can still cost gas.'],
  ['layers','Check your name and ticker','Clanker V5 launches lock the name, ticker and metadata. The supply goes into permanent liquidity. A first buy costs extra. Always verify the address, since different coins can use the same name.'],
- ['chart-no-axes-column','Set your trading tax','On Clanker V5, choose 1% to 5% for both buys and sells. Clanker takes its protocol fee and the rest goes to creator wallets. BaseGoBrrr takes no share of trades.'],
+ ['chart-no-axes-column','Set your trading tax','On Clanker V5, choose 1% to 5% for both buys and sells. After Clanker’s cut on new Base launches, creators get '+(100-basePercent)+'% and BaseGoBrrr gets '+basePercent+'% of the trading rewards. This split is set at launch. Other chains pay no BaseGoBrrr trading share.'],
  ['zap','Opening protection',''],
  ['star','Launch with up to six friends','Split V5 creator rewards across up to seven wallets including yours. Each slot has a fixed percentage and its own payout controls. Each recipient can claim from My launches. Check every address before signing.'],
  ['coins','Choose your pair','A trading pair links two assets on the same network. The second asset determines your V5 reward currency. Each pool uses an on-chain asset. Company shares such as Tesla (TSLA) and NVIDIA (NVDA) cannot be deposited into these pools.'],

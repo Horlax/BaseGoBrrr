@@ -2,8 +2,8 @@
 export const EVM_TREASURY='0x6c2b7b6d78bd8d0c179614edabBfaa84B4a55Aa7'
 export const SOL_TREASURY='6ExRhHxsLJExfJuWV853NxpH4v3EbY5Sxv8NRfKmQXWP'
 export const USD_FEE='$0.20'
-const ids={base:'ethereum',solana:'solana',bnb:'binancecoin',monad:'monad',robinhood:'ethereum',xlayer:'okb',elysium:'hyperliquid'}
-const paprika={base:'eth-ethereum',solana:'sol-solana',bnb:'bnb-binance-coin',monad:'mon-monad',robinhood:'eth-ethereum',xlayer:'okb-okb',elysium:'hype-hyperliquid'}
+const ids={solana:'solana',bnb:'binancecoin',monad:'monad',robinhood:'ethereum',xlayer:'okb',elysium:'hyperliquid'}
+const paprika={solana:'sol-solana',bnb:'bnb-binance-coin',monad:'mon-monad',robinhood:'eth-ethereum',xlayer:'okb-okb',elysium:'hype-hyperliquid'}
 export function feeFromPrice(usd,decimals,updated,now=Date.now()){
  if(!Number.isFinite(usd)||usd<=0||!Number.isFinite(updated)||updated*1000<now-300000||updated*1000>now+60000)throw Error('A fresh USD price is unavailable. Review again shortly.')
  const scale=BigInt(Math.round(usd*1e8))
@@ -12,6 +12,7 @@ export function feeFromPrice(usd,decimals,updated,now=Date.now()){
  return {amount:(numerator+scale-1n)/scale,expires:Math.min(now+90000,updated*1000+300000)}
 }
 export async function quoteFee(key,decimals,signal){
+ if(key==='base')return {amount:0n,source:'No launch fee'}
  if(key==='arc')return {amount:2n*10n**BigInt(decimals-1),expires:Date.now()+90000,source:'USDC face value'}
  const id=ids[key]
  if(!id)throw Error('Unsupported fee network.')

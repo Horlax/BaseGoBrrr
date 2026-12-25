@@ -37,7 +37,7 @@ export function order(box,c,n,tokenImage,signal){
  }
  slip.append('Slippage',slips)
  function setSlip(){for(const b of slips.children)b.setAttribute('aria-pressed',String(+b.dataset.bps===bps))}
- const note=el('div','tradeNote','No BaseGoBrrr trading fee. Routing fees, token taxes and network costs may apply. Check the contract. You may lose your entire trade.')
+ const note=el('div','tradeNote',(n.key==='base'?'BaseGoBrrr may earn a share of the token tax on eligible Base launches. ':'No BaseGoBrrr trading fee. ')+'Routing fees, token taxes and network costs may apply. Check the contract. You may lose your entire trade.')
  box.append(label,tabs,field,est,slip,info,address,action,status,result,note)
  function live(){return !signal.aborted&&modal.open}
  function side(next){

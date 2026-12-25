@@ -99,6 +99,7 @@ export function overview(root,c,n,launch,signal,ui){
  stats.replaceChildren(line('Price',price(latestPrice??c.price)),line('Volume · 24h',money(c.vol)),line('Liquidity',money(c.liq)),line('Holders',format(metadata.holders?.count)))
  if(c.pair||launch?.pair)stats.append(line('Pair',c.pair||c.symbol+' / '+launch.pair))
  if(launch?.tax)stats.append(line('Buy / sell tax',launch.tax))
+ if(launch?.platformShare)stats.append(line('BaseGoBrrr share after Clanker',launch.platformShare+'%'))
  if(launch?.supply!=null)stats.append(line('Supply',format(launch.supply)))
  if(launch?.curve)stats.append(line('Bonding curve',launch.curve))
  breakdown.replaceChildren()

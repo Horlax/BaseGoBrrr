@@ -1,3 +1,5 @@
+import {platformShare,validateAllocation} from './revenue.js'
+import {EVM_TREASURY} from './fees.js'
 import {stocks,basePairs} from './pairs.js'
 import {rewards} from './team.js'
 import {Clanker,STABLE_ROUTES,ARC_USDC,ELYSIUM_USDC,TAX_ADDRESSES,TaxRWAERC20LaunchpadFactory_abi as abi} from 'clanker-sdk/v5'
@@ -33,6 +35,8 @@ export function config(d,account){
  const tokenAdmin=getAddress(account),fee=Number(d.tax)
  if(!d.name.trim()||d.name.trim().length>40||!/^([A-Z0-9]){1,10}$/.test(d.symbol)||!Object.hasOwn(quotes,d.pair)||![1,2,3,4,5].includes(fee))throw Error('Check the token details.')
  const t={name:d.name.trim(),symbol:d.symbol,tokenAdmin,chainId:id,buyFee:fee,sellFee:fee,image:d.image||'',metadata:{description:d.description||'',socialMediaUrls:['website','x','telegram'].filter(k=>d[k]).map(k=>({platform:k,url:d[k]}))},context:{interface:'Liftoff'},pool:{pairedToken:quotes[d.pair]},antiSnipeEnabled:d.protection==='on',metadataEditable:false}
+ const share=platformShare(id)
+ if(share)t.integrator={address:EVM_TREASURY,share}
  const recipients=rewards(d,tokenAdmin)
  if(recipients.length>1)t.rewards={recipients}
  if(d.buy&&parseEther(d.buy)>0n){
@@ -49,6 +53,7 @@ export async function prepare(d,account,signal){
  if(!isAddressEqual(address,factory)||args[0].expectedConfigVersion!==p.version||value!==p.fee+parseEther(t.devBuy?.ethAmount||'0'))throw Error('Factory settings changed. Review again.')
  if(t.antiSnipeEnabled&&(!p.rules.antiSnipeConfiguration?.windowSeconds||!p.rules.antiSnipeConfiguration.startTotalFeeRate))throw Error('Opening protection unavailable on this network.')
  const launch=args[0],slots=t.rewards?.recipients||[]
+ validateAllocation(launch,id,d)
  if(!isAddressEqual(launch.quoteToken,quotes[d.pair]))throw Error('Unexpected quote asset in launch transaction.')
  if(launch.antiSnipeEnabled!==t.antiSnipeEnabled||launch.metadataEditable!==false||
  !isAddressEqual(launch.creatorFeeRecipient,account)||launch.feeSlots.length!==slots.length||

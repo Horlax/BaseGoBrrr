@@ -4,7 +4,7 @@ A browser launchpad. Use Node 24, npm ci, npm run build and npm run dev for a lo
 
 ## Clanker V5
 
-Base, BNB Chain, Monad, Robinhood Chain, X Layer, Arc and Elysium use Clanker 5.1.1. An EIP-1193 wallet supporting EIP-5792 atomic batches on the selected chain is required. Unsupported wallets are blocked rather than sending separate transfers. The app checks the chain, configured factory, fee, simulated address and matching launch event. Native pairs support an optional first buy with a 1% tolerance. Arc uses only the USDC token quote. Creator rewards use the selected network's escrow. BaseGoBrrr reserves no tokens, takes no trading fees, and charges a one-time approximately $0.20 native-currency fee only for successful launches through its UI. The Clanker call and treasury transfer are requested as one atomic batch; wallet and chain support must be tested before public launch.
+Base, BNB Chain, Monad, Robinhood Chain, X Layer, Arc and Elysium use Clanker 5.1.1. Base sends a single factory transaction with an EIP-1193 wallet. Other EVM networks require an atomic EIP-5792 batch for the launch and platform transfer. The app checks the network, factory, tax, allocation, fee, simulated address and matching event. Native pairs support an optional first buy with a 1% tolerance. Arc uses the USDC token quote. Reward recipients claim from the selected chain's escrow.
 
 ## Solana
 
@@ -16,7 +16,11 @@ Run node fee-check.mjs for fee math, mocked wallet batch checks, and unsigned So
 
 ## Platform fee
 
-The review obtains a fresh CoinGecko USD rate (CoinPaprika fallback) for the native currency (Arc uses nominal USDC face value), calculates the native fee in smallest units and displays its recipient separately from protocol fees and gas. Quotes expire; unavailable prices or unsupported atomic batching block the launch. Public treasury addresses are in src/fees.js. The fee is enforced in the BaseGoBrrr transaction construction, not by a separate platform smart contract; direct use of the third-party protocols is outside BaseGoBrrr.
+New Base launches through BaseGoBrrr pay a $0 platform launch fee. Network gas, factory charges and optional purchases are separate. The Clanker V5 integrator receives 10% of eligible launch-pool trading rewards after Clanker’s protocol cut. Creators divide the other 90%. A 1% tax with a 0.5% protocol cut yields 0.45% for creators and 0.05% for BaseGoBrrr on regular trades. Existing launches retain their previous allocations. Connect the EVM treasury to My launches on Base to check aggregated escrow balances and claim by currency. Claims cost gas. Trading volume and earnings are never guaranteed.
+
+Other chains keep the approximately $0.20 launch fee and no platform trading share. The review obtains a fresh CoinGecko USD rate with a CoinPaprika fallback. Arc uses nominal USDC face value. The UI enforces the launch fee in the transaction construction. Treasury addresses are in src/fees.js.
+
+Run `node base-launch-check.mjs` for fee allocation and wallet routing checks, or add `--simulate` for Base mainnet simulations with a mock signing wallet. No transaction is broadcast.
 
 ## Discovery
 The homepage queries GeckoTerminal pool data for supported networks. The market chain filter is independent of the wallet network. New sorts pools by creation date. Top volume ranks the returned pools for the current query. Saved snapshots are browser-local. The Launch feed still reads the selected Clanker or Pump protocol directly. Existing storage keys and on-chain integration identifiers remain compatible with the Liftoff version.

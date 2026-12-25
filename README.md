@@ -14,7 +14,11 @@ I built BaseGoBrrr so creators can design a token, review launch costs and follo
 2. Open Create, enter a name and ticker, and try Meme AI. Remix the artwork locally or upload your own image. Publishing media creates a public URL.
 3. On Base, open Reserve planner. Compare fixed rewards with weekly rebases, set aside bond payouts and export the schedule. The planner accepts no deposits and offers no yield.
 
-**The site uses mainnet.** Leave your wallet disconnected for a no-spend test. Signed transactions can move real assets. Launches through the UI charge about $0.20 in the chain currency plus applicable network and protocol fees. No independent audit or end-to-end signed transaction verification is claimed.
+**The site uses mainnet.** Leave your wallet disconnected for a no-spend test. Signed transactions can move real assets. BaseGoBrrr charges no launch fee on Base. Other chains cost about $0.20 per launch. Network gas, protocol fees and optional purchases are separate. No independent audit or end-to-end signed transaction verification is claimed.
+
+## How Base rewards work
+
+Each new Base launch uses one Clanker V5 transaction. After Clanker takes its share of the selected trading tax, 90% of eligible rewards go to creators and 10% go to BaseGoBrrr. This adds no extra tax. At a 1% tax and a 0.5% protocol cut, $10,000 of regular launch-pool volume would generate about $45 for creators and $5 for the platform, before gas and price changes. Recipients claim in the paired asset under My launches. Existing tokens keep their original terms.
 
 ## Run locally
 
@@ -33,7 +37,7 @@ Visit http://127.0.0.1:8787. Local storage for the server resets on restart. Loc
 After building, run the local checks.
 
 ```sh
-for suite in reserve fee trade chart rules community pair asset meme media; do
+for suite in base-launch wallet reserve fee trade chart rules community pair asset meme media; do
   node "$suite-check.mjs" || exit 1
 done
 ```
