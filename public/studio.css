@@ -158,3 +158,11 @@ dialog.memeStudio{max-width:490px}
 }
 #form .ticket button.walletCheck{display:block;width:100%;min-height:44px;padding:12px 8px;margin:14px 0 8px;border:1px solid var(--line);border-radius:13px;font-size:.94rem;font-weight:740;color:var(--blue);background:var(--selected)}
 #form .ticket button.walletCheck:hover{border-color:var(--edge)}
+#content .baseBudget{padding:15px;border:1px solid var(--line);background:var(--field);border-radius:16px;margin:16px 0}
+#content .baseBudget h3{font-size:1.1rem;color:var(--ink)}
+#content .baseBudget .metrics{margin:10px 0;padding:5px 0}
+#content .baseBudget .metrics>div{align-items:flex-start;gap:8px}
+#content .baseBudget strong{display:block;min-width:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#content .baseBudget .metrics>div:last-child{color:var(--blue);font-weight:700}
+#content .baseBudget details{margin:8px 0;padding:8px 0}
+#content .baseBudget button{width:100%;margin-top:8px}

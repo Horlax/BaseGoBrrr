@@ -1,3 +1,4 @@
+import {baseCost,eth} from './base-cost.js'
 import {platformShare,tradeSplit,basePercent} from './revenue.js'
 import {walletOptions,WalletCheckError} from './wallet-check.js'
 import {planner} from './reserve.js'
@@ -25,7 +26,7 @@ const btn=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.oncl
 const a=(label,url)=>{const l=el('a',label,'link');l.href=url;l.rel='noopener noreferrer';l.target='_blank';return l}
 const short=s=>s.slice(0,6)+'…'+s.slice(-4),eq=(s,t)=>!!s&&!!t&&s.toLowerCase()===t.toLowerCase()
 const showPair=assetPicker($('#pairControl'),quotes,checkQuoteToken)
-$('#fee').textContent=direct?'Free · $0':'$0.20'
+$('#fee').textContent=direct?'$0':'$0.20'
 if(direct)$('#team p').textContent='Split the creators’ '+(100-basePercent)+'% of post-Clanker rewards with up to six other wallets. Leave this empty to keep the whole creator portion.'
 $('#firstLabel').textContent='First buy in '+unit
 $('footer a').href=explorer+'/address/'+factory
@@ -129,7 +130,7 @@ function paint(){
  const r=tradeSplit(+d.tax,p.rules,platformShare(chain.id))
  $('#split').textContent='Regular trades · '+r.creator+'% to creators, '+r.protocol+'% to Clanker and '+r.platform+'% to BaseGoBrrr.'
  $('#supply').textContent=Number(formatEther(p.supply)).toLocaleString('en-US')
- $('#protocolFee').textContent=formatEther(p.fee)+' '+unit+' + gas'
+ $('#protocolFee').textContent=formatEther(p.fee)+' '+unit+(direct?'':' + gas')
  }
 }
 const img=$('#photo');img.referrerPolicy='no-referrer';img.onload=()=>img.hidden=false;img.onerror=()=>img.hidden=true
@@ -147,7 +148,7 @@ for(const [key,val] of Object.entries(read(draftKey,{}))){
 if(!canBuy(form.elements.pair.value))form.elements.buy.value=''
 paint();image()
 async function health(){
- try{p=await policy();bindPolicy(p.rules);paint();$('#health').textContent='You’ll confirm in your wallet.'}catch{$('#health').replaceChildren(btn('Retry '+network+' connection',health,'plain'));$('#supply').textContent=$('#protocolFee').textContent='Unavailable'}
+ try{p=await policy();bindPolicy(p.rules);paint();$('#health').textContent=direct?'Review is free. Launching requires ETH on Base for network gas.':'You’ll confirm in your wallet.'}catch{$('#health').replaceChildren(btn('Retry '+network+' connection',health,'plain'));$('#supply').textContent=$('#protocolFee').textContent='Unavailable'}
 }
 health()
 $('#help').onclick=()=>show('How launches work',el('p',direct?'Base uses a single Clanker V5 transaction. BaseGoBrrr charges no launch fee. Network gas, any factory fee and optional first buy are separate. '+revenueText:'BaseGoBrrr requests an atomic wallet batch to create your token through Clanker V5 on '+network+'. No platform token is required. Your connected wallet controls creator rights. The $0.20 USD-equivalent launch fee is paid to BaseGoBrrr only when the same atomic transaction succeeds. EIP-5792 atomic wallet support is required.'),el('p','The full supply goes into permanent liquidity. No tokens are reserved for you. This launch format has fixed metadata and optional opening protection.'),el('p','Recipients claim their trading rewards from My launches. Your draft and receipts stay in this browser. Anyone can view on-chain data.'),el('p','Token prices can fall to zero. Signing a mainnet transaction can cost real '+unit+', even if the transaction fails.','warning'),a('Inspect V5 factory',explorer+'/address/'+factory))
@@ -183,7 +184,29 @@ async function checkWallet(){
 }
 const testWallet=btn('Check wallet compatibility',checkWallet,'walletCheck')
 testWallet.id='walletCheck'
+if(direct){
+ const row=el('div')
+ row.append(el('span','Base network gas'),el('strong','ETH · estimated in review'))
+ $('#protocolFee').parentElement.after(row)
+}
 $('#review').before(testWallet)
+function costPanel(cost,owner){
+ const box=el('div',null,'baseBudget')
+ const shortfall=cost.shortfall>0n
+ box.append(el('h3',shortfall?'More ETH needed on Base':'Estimated cost on Base'))
+ const totals={'Wallet':short(owner),'ETH on Base':eth(cost.balance),'Platform launch fee':'$0','First buy + factory':eth(cost.value),'Network estimate':(cost.partial?'At least ':'≈ ')+eth(cost.network),'Estimated total':(cost.partial?'At least ':'≈ ')+eth(cost.total)}
+ if(shortfall)totals['Estimated shortfall']=(cost.partial?'At least ':'≈ ')+eth(cost.shortfall)
+ box.append(metrics(totals))
+ const details=el('details')
+ details.append(el('summary','Network fee breakdown'),metrics({'Base execution':eth(cost.execution),'Ethereum data':eth(cost.data),'Operator fee':eth(cost.operator)}))
+ box.append(details)
+ if(cost.partial)box.append(el('p','One or more network charges are unavailable and excluded from this estimate. The final cost can be higher.','warning'))
+ if(shortfall){
+  box.append(el('p','Nothing was sent. This review is free. Launching uses ETH on Base for network costs. ETH on other networks and wrapped ETH do not count toward this balance.'))
+  box.append(btn('Refresh estimate',()=>{close();form.requestSubmit()},'primary'),btn('Back to draft',close))
+ }else box.append(el('p','Network fees change. Check the final cost in your wallet before signing.'))
+ return box
+}
 form.onsubmit=async e=>{
  e.preventDefault()
  if(submitting)return
@@ -206,18 +229,24 @@ form.onsubmit=async e=>{
  const [tx,quote]=await Promise.all([prepare(d,owner,signal),quoteFee(key,chain.nativeCurrency.decimals,signal)])
  if(signal.aborted)return
  p=tx.p;bindPolicy(p.rules);paint()
- const gas=await rpc.estimateContractGas(tx.request),price=await rpc.getGasPrice()
- if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount+gas*price)throw Error(direct?'Insufficient ETH for the launch and estimated network gas.':'Insufficient '+unit+' for launch, platform fee and estimated gas.')
+ const cost=direct?await baseCost(rpc,tx.request):null
+ let paidGas
+ if(!direct){
+  paidGas=await rpc.estimateContractGas(tx.request)*await rpc.getGasPrice()
+  if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount+paidGas)throw Error('Insufficient '+unit+' for launch, platform fee and estimated gas.')
+ }
  if(signal.aborted)return
  const share=platformShare(chain.id)
  const {creator,protocol,platform}=tradeSplit(+d.tax,p.rules,share)
  const slots=rewards(d,owner)
- const info=metrics({'Network':network+' mainnet','Pool':d.symbol+' / '+d.pair,'Supply':$('#supply').textContent,'Buy / sell tax':d.tax+'% / '+d.tax+'%','Opening protection':d.protection==='on'?opening(p.rules):'Off','Clanker per regular trade':protocol+'%','Creators per regular trade':creator+'%','BaseGoBrrr per regular trade':platform+'%','BaseGoBrrr launch fee':direct?'$0':'≈ '+formatUnits(quote.amount,chain.nativeCurrency.decimals)+' '+unit+' ($0.20)','Factory fee':formatEther(p.fee)+' '+unit,'First buy':(d.buy||'0')+' '+unit,[direct?'Transaction value':'Combined call value']:formatUnits(tx.request.value+quote.amount,chain.nativeCurrency.decimals)+' '+unit,[direct?'Est. launch gas':'Est. factory gas (excl. batch)']:'≈ '+Number(formatEther(gas*price)).toPrecision(4)+' '+unit})
+ const info=metrics({'Network':network+' mainnet','Pool':d.symbol+' / '+d.pair,'Supply':$('#supply').textContent,'Buy / sell tax':d.tax+'% / '+d.tax+'%','Opening protection':d.protection==='on'?opening(p.rules):'Off','Clanker per regular trade':protocol+'%','Creators per regular trade':creator+'%','BaseGoBrrr per regular trade':platform+'%','BaseGoBrrr launch fee':direct?'$0':'≈ '+formatUnits(quote.amount,chain.nativeCurrency.decimals)+' '+unit+' ($0.20)','Factory fee':formatEther(p.fee)+' '+unit,'First buy':(d.buy||'0')+' '+unit,[direct?'Transaction value':'Combined call value']:formatUnits(tx.request.value+quote.amount,chain.nativeCurrency.decimals)+' '+unit,...(direct?{}:{'Est. factory gas (excl. batch)':'≈ '+Number(formatEther(paidGas)).toPrecision(4)+' '+unit})})
  const terms=direct
   ?[el('p','One Base transaction. No launch fee transfer. '+revenueText),el('p','BaseGoBrrr trading rewards recipient'),el('code',EVM_TREASURY)]
   :[el('p','Platform fee recipient · '+quote.source),el('code',EVM_TREASURY),el('p','The launch and fee are one atomic batch. The wallet must approve both together.')]
+ const costs=cost?[costPanel(cost,owner)]:[]
+ if(cost?.shortfall>0n)return show('Review '+d.name,...costs,info,...terms,el('p','A new review can produce a different token address. No launch was submitted.'))
  const confirm=btn('Confirm in wallet',()=>sendLaunch(owner,tx,quote,d.name),'primary')
- show('Launch '+d.name+'?',info,el('p','Quote asset · '+d.pair),...(quotes[d.pair].match(/^0x0+$/)?[]:[el('code',quotes[d.pair])]),...[d.image,d.description,d.website,d.x,d.telegram].filter(Boolean).map(text=>el('p',text)),...terms,...slots.flatMap((slot,i)=>[el('p',(i?'Co-creator '+i:'Your wallet')+' · '+slot.bps/100+'% of creator rewards'),el('code',slot.recipient)]),...(tx.minimum?[el('p','Minimum received after first buy at 1% slippage: '+formatEther(tx.minimum)+' '+d.symbol)]:[]),el('p','Expected token address'),el('code',tx.expectedAddress),a('Check factory on explorer',explorer+'/address/'+factory),el('p','All supply enters permanent liquidity. Name, ticker, metadata and percentage splits are locked. No reserved tokens.'),el('p','Irreversible. Check the final network fee in your wallet, including L1 data costs. Trading can result in total loss.','warning'),confirm)
+ show('Launch '+d.name+'?',...costs,info,el('p','Quote asset · '+d.pair),...(quotes[d.pair].match(/^0x0+$/)?[]:[el('code',quotes[d.pair])]),...[d.image,d.description,d.website,d.x,d.telegram].filter(Boolean).map(text=>el('p',text)),...terms,...slots.flatMap((slot,i)=>[el('p',(i?'Co-creator '+i:'Your wallet')+' · '+slot.bps/100+'% of creator rewards'),el('code',slot.recipient)]),...(tx.minimum?[el('p','Minimum received after first buy at 1% slippage: '+formatEther(tx.minimum)+' '+d.symbol)]:[]),el('p','Expected token address'),el('code',tx.expectedAddress),a('Check factory on explorer',explorer+'/address/'+factory),el('p','All supply enters permanent liquidity. Name, ticker, metadata and percentage splits are locked. No reserved tokens.'),el('p','Irreversible. Check the final network fee in your wallet, including L1 data costs. Trading can result in total loss.','warning'),confirm)
  }catch(err){if(err.name!=='AbortError'&&!active?.signal.aborted)error(err)}
 }
 async function sendLaunch(owner,tx,quote,tokenName){
