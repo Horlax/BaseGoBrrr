@@ -20,18 +20,23 @@ export async function holds(network,token,wallet){
  const sol=network==='solana'
  const method=sol?'getTokenAccountsByOwner':'eth_call'
  const params=sol?[wallet,{mint:token},{encoding:'jsonParsed',commitment:'confirmed'}]:[{to:token,data:'0x70a08231'+wallet.slice(2).padStart(64,'0')},'latest']
- for(const url of networksRPC[network]){
- try{
+ async function readBalance(url){
  const r=await fetch(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(5500)})
- if(!r.ok)continue
- const {result}=await r.json()
+ if(!r.ok)throw Error('RPC unavailable')
+ const {result,error}=await r.json()
+ if(error)throw Error('RPC error')
  if(sol&&Array.isArray(result?.value))return result.value.some(x=>{
  const info=x.account?.data?.parsed?.info
  return info?.mint===token&&info.owner===wallet&&BigInt(info.tokenAmount.amount)>0n
  })
- if(!sol&&/^0x[a-f\d]{64}$/i.test(result))return BigInt(result)>0n
- }catch{}
+ if(!sol&&typeof result==='string'&&/^0x[a-f\d]{64}$/i.test(result))return BigInt(result)>0n
+ throw Error('Invalid balance response')
  }
+ // Only contact backups when the primary fails. Zero is a valid response.
+ const [primary,...backups]=networksRPC[network]
+ try{return await readBalance(primary)}catch{}
+ if(network==='base')backups.push('https://base.drpc.org')
+ if(backups.length)try{return await Promise.any(backups.map(readBalance))}catch{}
  requireOk(false,'Unable to check your balance right now. Try again shortly.',503)
 }
 export async function signed(origin,d){

@@ -50,6 +50,16 @@ balance=0
 assert.equal((await send(probe,200)).eligible,false)
 await send({...post,eligible:true},403)
 assert.equal((await get()).posts.length,0)
+const normalFetch=globalThis.fetch
+globalThis.fetch=async(url,req)=>url==='https://base.drpc.org'?normalFetch(url,req):Response.json({error:{code:-1}})
+assert.equal((await send(probe,200)).eligible,false)
+balance=1
+assert.equal((await send(probe,200)).eligible,true)
+globalThis.fetch=async()=>Response.json({result:'0x'})
+await send(probe,503)
+await send(post,503)
+assert.equal((await get()).posts.length,0)
+globalThis.fetch=normalFetch
 balance=1;await send(post,200);await send(post,429);await send(await make({body:'new text'}),429)
 assert.equal((await get()).posts.length,1)
 await send(await make({action:'report',body:'Spam',target:post.id}),200)
