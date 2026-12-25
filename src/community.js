@@ -21,13 +21,23 @@ async function api(url,init={}){
 export async function syncHidden(){
  try{const d=await api('hidden');if(Array.isArray(d.rooms))update(d.rooms)}catch{}
 }
-async function submit(action,room,body='',target=''){
+const requestBoard=d=>api('board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+async function submit(action,room,body='',target='',check){
  const admin=!['post','report'].includes(action),sol=!admin&&room.startsWith('solana:')
  const active=currentWallet()
  const matching=active&&sol===!active.owner.startsWith('0x')
- const provider=matching?active.provider:sol?(window.phantom?.solana||window.solflare||window.solana):window.ethereum
+ const provider=matching?active.provider:sol?(window.phantom?.solana||window.solflare||window.solana):(window.okxwallet?.request?window.okxwallet:window.ethereum)
  if(!provider)throw Error('Open this site in a compatible '+(sol?'Solana':'EVM')+' wallet browser or connect an extension.')
  const wallet=matching?active.owner:sol?(await provider.connect()).publicKey.toBase58():(await provider.request({method:'eth_requestAccounts'}))[0]
+ if(!wallet)throw Error('Connect your wallet to continue.')
+ if(action==='post'){
+ const address=sol?wallet:wallet.toLowerCase()
+ const label=wallet.slice(0,6)+'…'+wallet.slice(-4)
+ check('Checking '+label+'…')
+ const result=await requestBoard({action:'eligibility',room,wallet:address})
+ if(result.eligible!==true)throw Error(label+' has no balance of this token. Connect a wallet that holds it and try again. No signature requested.')
+ check('Sign the comment in '+label+'.')
+ }
  if(admin&&wallet.toLowerCase()!==EVM_TREASURY.toLowerCase())throw Error('Only the moderator wallet can review reports.')
  const d={wallet:sol?wallet:wallet.toLowerCase(),id:crypto.randomUUID(),time:Date.now(),action,room,target,body}
  const msg=statement(location.origin,d)
@@ -36,13 +46,13 @@ async function submit(action,room,body='',target=''){
  const result=await provider.signMessage(new TextEncoder().encode(msg),'utf8')
  d.signature=bs58.encode(result.signature||result)
  }else d.signature=await provider.request({method:'personal_sign',params:[stringToHex(msg),wallet]})
- return api('board',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+ return requestBoard(d)
 }
-function signButton(label,status,fn){
+function signButton(label,status,fn,waiting='Check the message in your wallet.'){
  const b=el('button',label);b.type='button'
  b.onclick=async()=>{
- b.disabled=true;status.textContent='Check the message in your wallet.'
- try{await fn()}catch(e){status.textContent=e.code===4001?'Signature cancelled.':String(e.message||'Unable to sign.').slice(0,200)}
+ b.disabled=true;status.classList.remove('error');status.textContent=waiting
+ try{await fn()}catch(e){status.classList.add('error');status.textContent=e.code===4001?'Signature cancelled.':String(e.message||'Unable to sign.').slice(0,200)}
  finally{b.disabled=false}
  }
  return b
@@ -68,20 +78,23 @@ export function board(box,c,signal,onHidden){
  const room=roomKey(c),posts=el('div',null,'postList'),input=el('input'),status=el('p'),fresh=el('p','Loading comments…')
  input.placeholder='Write a comment…';input.maxLength=280;input.setAttribute('aria-label','Public comment')
  status.setAttribute('role','status')
- const send=signButton('Sign & post',status,async()=>{
+ const send=signButton('Check & post',status,async()=>{
  const body=input.value.trim()
  if(!body)throw Error('Write a comment first.')
- await submit('post',room,body)
- if(input.value.trim()===body)input.value=''
- status.textContent='Posted.';refresh()
+ await submit('post',room,body,'',message=>{
+ if(signal.aborted||body!==input.value.trim())throw Error('Comment changed. Please check it again.')
+ status.textContent=message
  })
+ if(input.value.trim()===body)input.value=''
+ status.textContent='Comment posted.';posts.scrollTop=0;await refresh(true)
+ },'Checking wallet…')
  send.className='primary'
  const composer=el('div',null,'composer')
  composer.append(input,send)
- box.append(el('p','Only holders can post. Your wallet address and comment will be public. Signing a message costs no gas.'),composer,status,fresh,posts,report(room))
+ box.append(el('p','We check your token balance before asking you to sign. Only holders can post. Signing is free. Your comment and wallet address will be public.'),composer,status,fresh,posts,report(room))
  let serial=0,previous=''
- async function refresh(){
- if(signal.aborted||document.hidden)return
+ async function refresh(force=false){
+ if(signal.aborted||(!force&&document.hidden))return
  const id=++serial
  try{
  const data=await api('board?room='+encodeURIComponent(room))
@@ -99,6 +112,7 @@ export function board(box,c,signal,onHidden){
  }catch(e){if(serial===id)fresh.textContent='Comments unavailable. Retrying in 30 seconds.'}
  }
  refresh()
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()},{signal})
  const timer=setInterval(refresh,30000)
  signal.addEventListener('abort',()=>clearInterval(timer),{once:true})
 }

@@ -1,3 +1,5 @@
+import {checkRouter,router,simulatePaid} from './paid-launch.js'
+import {launchArt} from './launch-art.js'
 import {baseCost,eth} from './base-cost.js'
 import {platformShare,tradeSplit,basePercent} from './revenue.js'
 import {walletOptions,WalletCheckError} from './wallet-check.js'
@@ -29,6 +31,7 @@ const showPair=assetPicker($('#pairControl'),quotes,checkQuoteToken)
 $('#fee').textContent=direct?'$0':'$0.20'
 if(direct)$('#team p').textContent='Split the creators’ '+(100-basePercent)+'% of post-Clanker rewards with up to six other wallets. Leave this empty to keep the whole creator portion.'
 $('#firstLabel').textContent='First buy in '+unit
+if(!direct)$('#initial p').textContent='Leave blank for a standard launch. An optional first buy needs a wallet with atomic batch support and uses 1% slippage protection.'
 $('footer a').href=explorer+'/address/'+factory
 if(key!=='base')$('.footnote').textContent='Powered by Clanker V5'
 const receiptLink=hash=>a('View transaction',explorer+'/tx/'+hash)
@@ -151,7 +154,7 @@ async function health(){
  try{p=await policy();bindPolicy(p.rules);paint();$('#health').textContent=direct?'Review is free. Launching requires ETH on Base for network gas.':'You’ll confirm in your wallet.'}catch{$('#health').replaceChildren(btn('Retry '+network+' connection',health,'plain'));$('#supply').textContent=$('#protocolFee').textContent='Unavailable'}
 }
 health()
-$('#help').onclick=()=>show('How launches work',el('p',direct?'Base uses a single Clanker V5 transaction. BaseGoBrrr charges no launch fee. Network gas, any factory fee and optional first buy are separate. '+revenueText:'BaseGoBrrr requests an atomic wallet batch to create your token through Clanker V5 on '+network+'. No platform token is required. Your connected wallet controls creator rights. The $0.20 USD-equivalent launch fee is paid to BaseGoBrrr only when the same atomic transaction succeeds. EIP-5792 atomic wallet support is required.'),el('p','The full supply goes into permanent liquidity. No tokens are reserved for you. This launch format has fixed metadata and optional opening protection.'),el('p','Recipients claim their trading rewards from My launches. Your draft and receipts stay in this browser. Anyone can view on-chain data.'),el('p','Token prices can fall to zero. Signing a mainnet transaction can cost real '+unit+', even if the transaction fails.','warning'),a('Inspect V5 factory',explorer+'/address/'+factory))
+$('#help').onclick=()=>show('How launches work',el('p',direct?'Base uses a single Clanker V5 transaction. BaseGoBrrr charges no launch fee. Network gas, any factory fee and optional first buy are separate. '+revenueText:'One wallet transaction launches your token through Clanker V5 on '+network+' and pays the $0.20 equivalent only if it succeeds. Multicall3 combines the calls. Your wallet keeps creator rights. An optional first buy requires wallet batching instead.'),el('p','The full supply goes into permanent liquidity. No tokens are reserved for you. This launch format has fixed metadata and optional opening protection.'),el('p','Recipients claim their trading rewards from My launches. Your draft and receipts stay in this browser. Anyone can view on-chain data.'),el('p','Token prices can fall to zero. Signing a mainnet transaction can cost real '+unit+', even if the transaction fails.','warning'),a('Inspect V5 factory',explorer+'/address/'+factory))
 const historyKey=owner=>'liftoff:'+(key==='base'?'':chain.id+':')+owner.toLowerCase()
 const recordId=item=>item.batchId||item.hash
 function records(owner){return read(historyKey(owner),[]).filter(r=>typeof r.batchId==='string'&&r.batchId.length>0||/^0x[0-9a-f]{64}$/i.test(r.hash))}
@@ -159,27 +162,32 @@ function remember(owner,item){save(historyKey(owner),[item,...records(owner).fil
 const recordLink=item=>item.hash?receiptLink(item.hash):el('code','Batch ID: '+item.batchId)
 const checkRecord=(owner,item)=>item.batchId&&!item.hash?resolveBatch(owner,item):resolveReceipt(owner,item)
 const walletFor=owner=>createWalletClient({account:owner,chain,transport:custom(provider,{retryCount:0})})
+function buyUnavailable(err){
+ if(!(err instanceof WalletCheckError)||['NETWORK','ACCESS','DISCONNECTED'].includes(err.codeLabel))throw err
+ show('First buy needs wallet support',
+  el('p','This wallet could not confirm support for a first buy on '+network+'. You can launch without buying tokens. The $0.20 launch fee and network gas still apply.'),
+  el('p','Nothing was submitted. Removing the first buy opens a new review.'),
+  btn('Review without first buy',()=>{close();setField('buy')('');form.requestSubmit()},'primary'),
+  btn('Choose another wallet',()=>{close();connect(()=>form.requestSubmit())}),btn('Back to draft',close,'plain'))
+}
 async function checkWallet(){
  if(submitting)return
  if(!account)return connect(checkWallet)
  const owner=account,source=provider
  const current=active=new AbortController()
  const stillHere=()=>active===current&&!current.signal.aborted&&source===provider&&owner===account&&modal.open
- show('Checking wallet',el('p',direct?'Checking the selected Base account. No signature or payment needed.':'Checking whether your wallet can combine both launch calls on '+network+'. No payment or signature is needed.'),btn('Cancel',close))
+ show('Checking wallet',el('p',direct?'Checking the selected Base account. No signature or payment needed.':'Checking your account and the launch router on '+network+'. No payment or signature is needed.'),btn('Cancel',close))
  try{
   const chainId=Number(await source.request({method:'eth_chainId'}))
   if(!stillHere())return
   if(chainId!==chain.id)throw new WalletCheckError('NETWORK','Select '+network+' in your wallet, then check again.')
-  const status=await checkLaunchWallet(walletFor(owner),owner,chain.id)
-  if(!stillHere())return
   await ensureNetwork(owner,false)
+  if(!direct)await checkRouter(rpc)
   if(!stillHere())return
-  if(status==='direct')return show('Connected to Base',el('p',network+' · '+short(owner)),el('p','Base launches use a single transaction with no BaseGoBrrr launch fee. Gas and any optional first buy still cost ETH. Review launch checks the actual transaction.'),btn('Back to draft',close,'primary'))
- const ready=status==='ready'
-  show(ready?'Wallet upgrade required':'Wallet supports launch batches',
-   el('p',network+' · '+short(owner)),el('code',status.toUpperCase()),
-   el('p',ready?'Your wallet may ask to upgrade this account before launching. Review the permissions carefully. Cancel if you are unsure.':'The wallet reports it can submit both calls together. Review launch will check your token and fees.'),
-   el('p','No transaction was sent. This check does not guarantee a launch.'),btn('Back to draft',close,'primary'))
+  show('Connected to '+network,el('p',network+' · '+short(owner)),
+   el('p',direct?'Base uses one standard transaction with no platform fee. Gas and optional purchases still cost ETH.':'A standard launch uses one wallet transaction. The $0.20 fee is included only if the launch succeeds. Network gas is separate.'),
+   ...(!direct&&canBuy(form.elements.pair.value)?[el('p','Leave the first buy blank to launch without wallet batching.')]:[]),
+   el('p','Nothing was submitted. Review launch checks the actual transaction.'),btn('Back to draft',close,'primary'))
  }catch(e){if(stillHere())error(e)}
 }
 const testWallet=btn('Check wallet compatibility',checkWallet,'walletCheck')
@@ -217,7 +225,7 @@ form.onsubmit=async e=>{
  if(!Object.hasOwn(quotes,d.pair))throw Error('Choose an available trading pair before reviewing.')
  if(!account)return connect(()=>form.requestSubmit())
  const owner=account
- config(d,owner)
+ const launchConfig=config(d,owner)
  for(const row of document.querySelectorAll('.teamLine:not([hidden])'))if(!row.querySelector('input').value.trim())throw Error('Fill in or remove empty wallet rows.')
  const pending=records(owner).find(r=>r.pending)
  if(pending)return show('Check your previous launch',el('p','Confirm the status before you launch again.'),recordLink(pending),btn('Check receipt',()=>checkRecord(owner,pending)),btn('Review pending record',()=>managePending(owner,pending)))
@@ -225,25 +233,46 @@ form.onsubmit=async e=>{
  active=new AbortController();const signal=active.signal
  show('Checking launch',el('p','Checking the pool, token address and transaction against '+network+' mainnet. No funds have moved.'),btn('Cancel',close))
  const wallet=walletFor(owner)
- await checkLaunchWallet(wallet,owner,chain.id)
- const [tx,quote]=await Promise.all([prepare(d,owner,signal),quoteFee(key,chain.nativeCurrency.decimals,signal)])
+ let mode
+ try{mode=await checkLaunchWallet(wallet,owner,chain.id,!!launchConfig.devBuy)}
+ catch(err){if(signal.aborted)return;return buyUnavailable(err)}
+ if(signal.aborted)return
+ const routed=mode==='routed'
+ const tx=await prepare(d,owner,signal,routed)
+ if(signal.aborted)return
+ const quote=await quoteFee(key,chain.nativeCurrency.decimals,signal)
  if(signal.aborted)return
  p=tx.p;bindPolicy(p.rules);paint()
  const cost=direct?await baseCost(rpc,tx.request):null
- let paidGas
- if(!direct){
+ let paidGas,paidBalance
+ if(routed){
+  const preview=await simulatePaid(rpc,tx,owner,quote,true)
+  paidGas=preview.fee;paidBalance=preview.balance
+ }else if(!direct){
   paidGas=await rpc.estimateContractGas(tx.request)*await rpc.getGasPrice()
-  if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount+paidGas)throw Error('Insufficient '+unit+' for launch, platform fee and estimated gas.')
+  paidBalance=await rpc.getBalance({address:owner})
  }
+ if(signal.aborted)return
+ await ensureNetwork(owner,false)
  if(signal.aborted)return
  const share=platformShare(chain.id)
  const {creator,protocol,platform}=tradeSplit(+d.tax,p.rules,share)
  const slots=rewards(d,owner)
- const info=metrics({'Network':network+' mainnet','Pool':d.symbol+' / '+d.pair,'Supply':$('#supply').textContent,'Buy / sell tax':d.tax+'% / '+d.tax+'%','Opening protection':d.protection==='on'?opening(p.rules):'Off','Clanker per regular trade':protocol+'%','Creators per regular trade':creator+'%','BaseGoBrrr per regular trade':platform+'%','BaseGoBrrr launch fee':direct?'$0':'≈ '+formatUnits(quote.amount,chain.nativeCurrency.decimals)+' '+unit+' ($0.20)','Factory fee':formatEther(p.fee)+' '+unit,'First buy':(d.buy||'0')+' '+unit,[direct?'Transaction value':'Combined call value']:formatUnits(tx.request.value+quote.amount,chain.nativeCurrency.decimals)+' '+unit,...(direct?{}:{'Est. factory gas (excl. batch)':'≈ '+Number(formatEther(paidGas)).toPrecision(4)+' '+unit})})
+ const info=metrics({'Network':network+' mainnet','Pool':d.symbol+' / '+d.pair,'Supply':$('#supply').textContent,'Buy / sell tax':d.tax+'% / '+d.tax+'%','Opening protection':d.protection==='on'?opening(p.rules):'Off','Clanker per regular trade':protocol+'%','Creators per regular trade':creator+'%','BaseGoBrrr per regular trade':platform+'%','BaseGoBrrr launch fee':direct?'$0':'≈ '+formatUnits(quote.amount,chain.nativeCurrency.decimals)+' '+unit+' ($0.20)','Factory fee':formatEther(p.fee)+' '+unit,'First buy':(d.buy||'0')+' '+unit,[direct||routed?'Transaction value':'Combined call value']:formatUnits(tx.request.value+quote.amount,chain.nativeCurrency.decimals)+' '+unit})
  const terms=direct
   ?[el('p','One Base transaction. No launch fee transfer. '+revenueText),el('p','BaseGoBrrr trading rewards recipient'),el('code',EVM_TREASURY)]
-  :[el('p','Platform fee recipient · '+quote.source),el('code',EVM_TREASURY),el('p','The launch and fee are one atomic batch. The wallet must approve both together.')]
+  :[el('p','Platform fee recipient · '+quote.source),el('code',EVM_TREASURY),...(routed?[el('p','One transaction through Multicall3. The platform fee and launch succeed or revert together. Your wallet keeps creator rights.'),a('Inspect Multicall3',explorer+'/address/'+router)]:[el('p','Your wallet must approve the launch with first buy and fee together.')])]
  const costs=cost?[costPanel(cost,owner)]:[]
+ if(!direct){
+  const total=tx.request.value+quote.amount+paidGas
+  const amount=v=>formatUnits(v,chain.nativeCurrency.decimals)+' '+unit
+  const box=el('div',null,'baseBudget')
+  box.append(el('h3',paidBalance<total?'More '+unit+' needed on '+network:'Estimated cost on '+network),
+   metrics({'Wallet':short(owner),'Available':amount(paidBalance),'Platform fee':amount(quote.amount),'First buy + factory':amount(tx.request.value),[routed?'Estimated gas':'Est. factory gas']:amount(paidGas),'Estimated total':amount(total),...(paidBalance<total?{'Estimated shortfall':amount(total-paidBalance)}:{})}),
+   el('p','Gas can change. '+(routed?'Check your wallet for final costs.':'Wallet batch overhead is extra.')))
+  if(paidBalance<total)return show('Review '+d.name,box,el('p','Nothing was sent. You need native '+unit+' on '+network+'.'),btn('Refresh estimate',()=>{close();form.requestSubmit()},'primary'),btn('Back to draft',close))
+  costs.push(box)
+ }
  if(cost?.shortfall>0n)return show('Review '+d.name,...costs,info,...terms,el('p','A new review can produce a different token address. No launch was submitted.'))
  const confirm=btn('Confirm in wallet',()=>sendLaunch(owner,tx,quote,d.name),'primary')
  show('Launch '+d.name+'?',...costs,info,el('p','Quote asset · '+d.pair),...(quotes[d.pair].match(/^0x0+$/)?[]:[el('code',quotes[d.pair])]),...[d.image,d.description,d.website,d.x,d.telegram].filter(Boolean).map(text=>el('p',text)),...terms,...slots.flatMap((slot,i)=>[el('p',(i?'Co-creator '+i:'Your wallet')+' · '+slot.bps/100+'% of creator rewards'),el('code',slot.recipient)]),...(tx.minimum?[el('p','Minimum received after first buy at 1% slippage: '+formatEther(tx.minimum)+' '+d.symbol)]:[]),el('p','Expected token address'),el('code',tx.expectedAddress),a('Check factory on explorer',explorer+'/address/'+factory),el('p','All supply enters permanent liquidity. Name, ticker, metadata and percentage splits are locked. No reserved tokens.'),el('p','Irreversible. Check the final network fee in your wallet, including L1 data costs. Trading can result in total loss.','warning'),confirm)
@@ -258,19 +287,26 @@ async function sendLaunch(owner,tx,quote,tokenName){
  if(!direct)checkQuote(quote)
  await ensureNetwork(owner,false)
  const wallet=walletFor(owner)
- await checkLaunchWallet(wallet,owner,chain.id)
- await rpc.simulateContract(tx.request)
- if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount)throw Error('Insufficient '+unit+' balance.')
+ let routedRequest
+ if(tx.routed){
+  routedRequest=(await simulatePaid(rpc,tx,owner,quote)).transaction
+ }else{
+  if(!direct&&tx.request.functionName!=='createLaunchAndBuy')throw Error('Review the standard launch again.')
+  await rpc.simulateContract(tx.request)
+  if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount)throw Error('Insufficient '+unit+' balance.')
+ }
  await ensureNetwork(owner,false)
- if(direct){
-  const request=directRequest(tx.request,owner,chain,factory,quote)
-  show('Confirm Base launch',el('p','One Clanker V5 transaction. BaseGoBrrr launch fee is $0. Check the contract, ETH amount and network gas before signing.'),el('code',factory))
+ if(!direct)checkQuote(quote)
+ if(Number(tx.deadline)<Date.now()/1000+30)throw Error('Launch quote expired. Review again.')
+ if(direct||tx.routed){
+  const request=direct?directRequest(tx.request,owner,chain,factory,quote):routedRequest
+  show('Confirm '+network+' launch',el('p',direct?'One Clanker V5 transaction. BaseGoBrrr launch fee is $0. Check the contract, ETH amount and network gas before signing.':'One Multicall3 transaction includes the launch and the $0.20 equivalent. Check the amount and network gas before signing.'),el('code',request.to))
   asked=true
   const hash=await wallet.sendTransaction(request)
   if(!/^0x[a-f0-9]{64}$/i.test(hash))throw Error('Wallet returned no valid transaction hash.')
-  item={hash,name:tokenName,expected:tx.expectedAddress,pending:true,platformFee:'0'}
+  item={hash,name:tokenName,expected:tx.expectedAddress,pending:true,platformFee:direct?'0':formatUnits(quote.amount,chain.nativeCurrency.decimals),routed:!!tx.routed}
   remember(owner,item)
-  show('Submitted to Base',recordLink(item),el('p','Waiting for launch confirmation. Do not submit again.'))
+  show('Submitted to '+network,recordLink(item),el('p','Waiting for launch confirmation. Do not submit again.'))
   return await resolveReceipt(owner,item,true)
  }
  const calls=launchCalls(tx.request,quote,factory)
@@ -329,7 +365,8 @@ async function resolveReceipt(owner,item,wait=false){
  try{
  const result=wait?await rpc.waitForTransactionReceipt({hash:item.hash,timeout:100000}):await rpc.getTransactionReceipt({hash:item.hash})
  if(result.status==='reverted'){remember(owner,{...item,pending:false,failed:true});throw Error('Launch reverted on '+network+'.')}
- const {token}=launchLog(result,item.expected)
+ const {token,originalCreator}=launchLog(result,item.expected)
+ if(item.routed&&!eq(originalCreator,owner))throw Error('Creator address does not match the launch receipt. Check the transaction before continuing.')
  remember(owner,{...item,pending:false,token})
  if(wait&&form.elements.name.value===item.name&&modal.open)clearDraft()
  show('Launch confirmed',el('p',item.name+' is on '+network+'.','ok'),el('code',token),receiptLink(item.hash),btn('Open token',()=>{close();location.hash='token/'+token},'primary'))
@@ -340,6 +377,17 @@ function row(label,detail,...actions){const box=el('div',null,'row'),left=el('di
  const title=chainLabel(label,open?'button':'div')
  if(open){title.classList.add('ovOpen');title.type='button';title.onclick=()=>open.click()}
  left.append(title,el('span',detail));box.append(left,...actions);return box}
+function withArt(item,token){
+ const title=item.querySelector('.ovOpen')
+ if(title&&token)launchArt(({bnb:'bsc',xlayer:'x-layer'}[key]||key),token).then(url=>{
+ if(!url)return
+ const logo=el('img',null,'launchThumb')
+ logo.alt='';logo.referrerPolicy='no-referrer';logo.width=34;logo.height=34
+ logo.onload=()=>title.prepend(logo)
+ logo.src=url
+ })
+ return item
+}
 function openToken(token){location.hash='token/'+token}
 async function feed(end,id=routeId){
  const box=$('#feed'),loading=el('p','Reading '+network+' launch events…')
@@ -351,7 +399,7 @@ async function feed(end,id=routeId){
  const {token}=args
  if(removed({network:({bnb:'bsc',xlayer:'x-layer'}[key]||key),addr:token}))return null
  const profile=await identity(token).catch(()=>null)
- return row(profile?profile.name+' · $'+profile.symbol:short(token),short(token),receiptLink(transactionHash),btn('Details',()=>openToken(token)))
+ return withArt(row(profile?profile.name+' · $'+profile.symbol:short(token),short(token),receiptLink(transactionHash),btn('Details',()=>openToken(token))),token)
  }))
  if(routeId!==id)return
  loading.remove()
@@ -387,7 +435,7 @@ async function studio(){
  if(!owner){h.append(el('p','Connect a wallet to see your receipts.'),btn('Connect wallet',()=>connect()));r.append(el('p','Available reward balances will appear here.'));return}
  const items=records(owner)
  if(!items.length)h.append(el('p','No saved launches for this wallet. Use the launch feed to look up an existing launch.'))
- for(const item of items)h.append(row(item.name,item.token?short(item.token):item.failed?'Reverted':item.archived?'Archived':'Unconfirmed',recordLink(item),...(item.failed?[]:[btn(item.token?'Open':'Check',()=>item.token?openToken(item.token):checkRecord(owner,item))])))
+ for(const item of items)h.append(withArt(row(item.name,item.token?short(item.token):item.failed?'Reverted':item.archived?'Archived':'Unconfirmed',recordLink(item),...(item.failed?[]:[btn(item.token?'Open':'Check',()=>item.token?openToken(item.token):checkRecord(owner,item))])),item.token))
  r.append(el('p','Clanker V5 escrow totals for this address across all '+network+' launches. Claiming costs gas.'))
  const checked=new Set()
  function readReward(currency){

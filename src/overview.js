@@ -1,3 +1,4 @@
+import {launchArt} from './launch-art.js'
 import {planner} from './reserve.js'
 import {board} from './community.js'
 import {heatTag} from './rules.js'
@@ -158,6 +159,12 @@ export function overview(root,c,n,launch,signal,ui){
  }catch{}
  }
  trades.hidden=true;heading();render()
+ // Keep the launch logo independent of market snapshots, including empty image_url fields.
+ if(n.chain)launchArt(c.network,c.addr).then(url=>{
+ if(signal.aborted||!url||url===c.launchImage)return
+ c.launchImage=url
+ heading()
+ })
  if(!c.pool||!c.asof||Date.now()-c.asof>60000)refresh()
  readInfo()
  const timer=setInterval(()=>{if(!document.querySelector('#marketModal').open)refresh()},60000)

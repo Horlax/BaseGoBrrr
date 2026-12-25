@@ -1,3 +1,4 @@
+import {router,assertPaidChain} from './paid-launch.js'
 import {platformShare,validateAllocation} from './revenue.js'
 import {EVM_TREASURY} from './fees.js'
 import {stocks,basePairs} from './pairs.js'
@@ -45,10 +46,16 @@ export function config(d,account){
  }
  return t
 }
-export async function prepare(d,account,signal){
+export async function prepare(d,account,signal,routed=false){
  const t=config(d,account)
+ if(routed){
+  assertPaidChain(chain)
+  if(t.devBuy)throw Error('A first buy must use the creator wallet directly.')
+ }
+ // Clanker derives the salt from the factory caller. The creator remains tokenAdmin.
+ const caller=routed?router:account
  await checkQuoteToken(d.pair)
- const [tx,p]=await Promise.all([sdk.getDeployTransaction(t,{account,signal,devBuySlippagePercent:1}),policy()])
+ const [tx,p]=await Promise.all([sdk.getDeployTransaction(t,{account:caller,signal,devBuySlippagePercent:1}),policy()])
  const {address,functionName,args,value,expectedAddress}=tx
  if(!isAddressEqual(address,factory)||args[0].expectedConfigVersion!==p.version||value!==p.fee+parseEther(t.devBuy?.ethAmount||'0'))throw Error('Factory settings changed. Review again.')
  if(t.antiSnipeEnabled&&(!p.rules.antiSnipeConfiguration?.windowSeconds||!p.rules.antiSnipeConfiguration.startTotalFeeRate))throw Error('Opening protection unavailable on this network.')
@@ -62,7 +69,8 @@ export async function prepare(d,account,signal){
  return !isAddressEqual(entry.recipient,recipient)||!isAddressEqual(entry.admin,admin)||
  Number(entry.relativeWeightBps)!==bps||entry.isCreator!==(i===0)
  }))throw Error('The transaction differs from your launch settings. Start a new review.')
- const request={address,abi,functionName,args,value,account}
+ const request={address,abi,functionName,args,value,account:caller}
+ if(routed)return {routed:true,chainId:id,request,expectedAddress,p,deadline:launch.deadline}
  const {result}=await rpc.simulateContract(request)
  if(!isAddressEqual(result[0],expectedAddress))throw Error('The predicted token address does not match.')
  return {request,expectedAddress,p,minimum:args[1]?.minAmountOut,output:result[2],deadline:args[0].deadline}

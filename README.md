@@ -37,7 +37,7 @@ Visit http://127.0.0.1:8787. Local storage for the server resets on restart. Loc
 After building, run the local checks.
 
 ```sh
-for suite in base-launch wallet reserve fee trade chart rules community pair asset meme media; do
+for suite in base-launch wallet reserve fee trade chart rules community pair asset meme media launch-art base-cost; do
   node "$suite-check.mjs" || exit 1
 done
 ```

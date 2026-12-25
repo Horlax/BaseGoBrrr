@@ -114,3 +114,6 @@
 .ovGraph .chartSource{float:none}
 .row .ovOpen{padding:0;background:transparent;display:flex;font-size:inherit;text-align:left;color:var(--ink);font-weight:inherit}
 .row .ovOpen:hover{color:var(--blue)}
+
+.ovOpen .launchThumb{flex:none;border-radius:9px;object-fit:cover}
+.ovOpen .launchThumb + .chain-logo{display:none}

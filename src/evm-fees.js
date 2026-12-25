@@ -1,11 +1,14 @@
+import {assertPaidChain} from './paid-launch.js'
 import {encodeFunctionData,isAddressEqual} from 'viem'
 import {EVM_TREASURY,checkQuote} from './fees.js'
 import {requireAtomic} from './wallet-check.js'
 export {requireAtomic}
 export const directLaunch=chainId=>chainId===8453
-export async function checkLaunchWallet(wallet,owner,chainId){
+export async function checkLaunchWallet(wallet,owner,chainId,firstBuy=false){
  if(wallet.chain.id!==chainId)throw Error('Wallet network mismatch.')
  if(directLaunch(chainId))return 'direct'
+ assertPaidChain(wallet.chain)
+ if(!firstBuy)return 'routed'
  return requireAtomic(wallet,owner,chainId)
 }
 export function directRequest(request,owner,chain,factory,quote){

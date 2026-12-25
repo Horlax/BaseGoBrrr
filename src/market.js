@@ -1,3 +1,4 @@
+import {safeArt} from './launch-art.js'
 import {pickChain} from './chooser.js'
 import {installRules,heatTag} from './rules.js'
 import {syncHidden,removed} from './community.js'
@@ -62,12 +63,12 @@ function tokenImage(c,small=false){
  const wrap=el('span',small?'coinImg mini':'coinImg')
  const fallback=el('span','monogram',c.symbol.slice(0,2).toUpperCase());fallback.setAttribute('aria-hidden','true');wrap.append(fallback)
  wrap.style.setProperty('--tone',String([...c.uid].reduce((a,v)=>a+v.charCodeAt(0),0)%360))
- try{
- const url=new URL(c.image)
- if(url.protocol==='https:'&&['coin-images.coingecko.com','assets.coingecko.com','assets.geckoterminal.com','coin-images.geckoterminal.com'].includes(url.hostname)&&!url.pathname.includes('missing')){
- const img=el('img','coinPic');img.alt='';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=url.href;wrap.append(img)
+ const urls=[...new Set([safeArt(c.launchImage),safeArt(c.image)].filter(Boolean))]
+ if(urls.length){
+ const img=el('img','coinPic');img.alt='';img.referrerPolicy='no-referrer'
+ img.onerror=()=>{if(urls.length)img.src=urls.shift();else img.remove()}
+ img.src=urls.shift();wrap.append(img)
  }
- }catch{}
  if(!small)wrap.append(chainLogo(chainFor(c.network)))
  return wrap
 }

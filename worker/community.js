@@ -73,6 +73,13 @@ export async function community(request,db,moderator=EVM_TREASURY){
  try{d=JSON.parse(raw+decoder.decode())}catch{}
  requireOk(d&&typeof d==='object','Invalid request.')
  const {room,wallet,action,body,target,time,id,signature}=d
+ if(action==='eligibility'){
+ requireOk(typeof room==='string','Invalid token.')
+ const {network,token}=parseRoom(room)
+ requireOk(address(wallet,network==='solana'),'Invalid wallet.')
+ requireOk(!await first('SELECT room FROM ('+hiddenSQL+') WHERE room=?',room),'This listing is hidden.',403)
+ return response({eligible:await holds(network,token,wallet)})
+ }
  requireOk(typeof room==='string'&&validId(id)&&typeof signature==='string'&&signature.length<190&&typeof body==='string'&&body.length<=280&&!/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(body),'Check your message. Use one line of up to 280 characters.')
  const {network,token}=parseRoom(room)
  const admin=['hide','restore','remove','queue','dismiss'].includes(action)
@@ -90,7 +97,7 @@ export async function community(request,db,moderator=EVM_TREASURY){
  if(action==='post'){
  requireOk(body.trim().length>0&&!/(?:https?:|www\.|t\.me\/|\w+\.\w{2,}\/|seed phrase|private key|wallet validation)/i.test(body),'Remove links and requests for private information.')
  requireOk(!await first('SELECT room FROM ('+hiddenSQL+') WHERE room=?',room),'This listing is hidden.',403)
- requireOk(await holds(network,token,wallet),'Only current holders can comment. No balance was found for this wallet.',403)
+ requireOk(await holds(network,token,wallet),'No token balance found for this wallet. Your comment was not posted.',403)
  }
  if(action==='report')requireOk(body.trim().length>=3,'Choose a reason.')
  if(target)requireOk(await first('SELECT id FROM board WHERE id=? AND room=? AND action=?',target,room,action==='dismiss'?'report':'post'),'Item is unavailable.')

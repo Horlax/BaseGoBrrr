@@ -72,7 +72,7 @@ export function installRules(ui){
  <p class="raceTerms">Rankings cover the new and trending pools we track on GeckoTerminal, including launches elsewhere. We use one pool per coin and favor higher 24h volume. Missing market caps are excluded from cap races. Rankings carry no prizes or endorsement.</p>
  </div>`
  const guide=[
- ['rocket','Start with a wallet','Base has a $0 platform launch fee and uses one wallet transaction. Other networks charge about $0.20 per successful launch. Other EVM networks require atomic batches. Gas, protocol charges and optional purchases are separate. Failed transactions can still cost gas.'],
+ ['rocket','Start with a wallet','Base has a $0 platform launch fee and uses one wallet transaction. Other networks charge about $0.20 per successful launch. Standard launches need no wallet batching. On paid EVM networks, adding a first buy requires a wallet that supports atomic batches. Gas, protocol charges and optional purchases are separate. Failed transactions can still cost gas.'],
  ['layers','Check your name and ticker','Clanker V5 launches lock the name, ticker and metadata. The supply goes into permanent liquidity. A first buy costs extra. Always verify the address, since different coins can use the same name.'],
  ['chart-no-axes-column','Set your trading tax','On Clanker V5, choose 1% to 5% for both buys and sells. After Clanker’s cut on new Base launches, creators get '+(100-basePercent)+'% and BaseGoBrrr gets '+basePercent+'% of the trading rewards. This split is set at launch. Other chains pay no BaseGoBrrr trading share.'],
  ['zap','Opening protection',''],
@@ -80,7 +80,7 @@ export function installRules(ui){
  ['coins','Choose your pair','A trading pair links two assets on the same network. The second asset determines your V5 reward currency. Each pool uses an on-chain asset. Company shares such as Tesla (TSLA) and NVIDIA (NVDA) cannot be deposited into these pools.'],
  ['sparkles','Keep your draft private','Cropping and generating a logo happens on your device. Publishing a logo or Solana metadata creates a public link. Clearing a draft leaves published files online. Only upload content you can share publicly.'],
  ['globe','Launching on Solana','Solana uses Pump.fun and its fee rules. This launch form supports a single creator. V5 tax, team and opening controls apply to EVM launches only.'],
- ['activity','Holder chat and reports','Sign a message to post. We check your balance at posting time and limit spam. Report an impersonator or an abusive comment for review. Hiding a listing here leaves the on-chain token intact.'],
+ ['activity','Holder chat and reports','We check your balance before you sign and again when you post. Creating a token alone gives you no tokens. Report an impersonator or an abusive comment for review. Hiding a listing here leaves the on-chain token intact.'],
  ['coins','Planning a Base reserve','A fixed supply means rewards need a source. Budget separately acquired tokens for bond payouts and staking. A weekly rebase compounds rewards against that balance. The planner runs scenarios only. BaseGoBrrr does not take deposits or pay staking rewards.'],
  ['flame','A coin can go to zero','Anyone can create a token. Rankings and holder comments do not establish safety. Check liquidity, contract details and fees before committing funds.']
  ]

@@ -31,21 +31,32 @@ async function make(change={},isSol=false){
 }
 async function send(d,expected){
  const r=await app.fetch(new Request(origin+'/api/board',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(d)}),{DB})
- assert.equal(r.status,expected,await r.text())
+ const response=await r.json()
+ assert.equal(r.status,expected,JSON.stringify(response))
+ return response
 }
 const get=async(path='board?room='+room)=>(await app.fetch(new Request(origin+'/api/'+path),{DB})).json()
 const post=await make()
+const probe={room,wallet:post.wallet,action:'eligibility'}
+await send({...probe,wallet:'garbage'},400)
+assert.equal((await send(probe,200)).eligible,true)
+assert.equal((await get()).posts.length,0)
 await send({...post,body:'changed'},403)
 await send(await make({time:Date.now()-125000}),400)
 await send(await make({action:'hide'}),403)
 await send(await make({action:'queue'}),403)
 await send(await make({body:'visit https://example.com'}),400)
-balance=0;await send(post,403)
+balance=0
+assert.equal((await send(probe,200)).eligible,false)
+await send({...post,eligible:true},403)
+assert.equal((await get()).posts.length,0)
 balance=1;await send(post,200);await send(post,429);await send(await make({body:'new text'}),429)
 assert.equal((await get()).posts.length,1)
 await send(await make({action:'report',body:'Spam',target:post.id}),200)
 const s=await make({},true)
-balance=0;await send(s,403);balance=1;await send(s,200)
+const solProbe={action:'eligibility',room:s.room,wallet:sol}
+balance=0;assert.equal((await send(solProbe,200)).eligible,false);await send(s,403)
+balance=1;assert.equal((await send(solProbe,200)).eligible,true);await send(s,200)
 assert.equal((await get('board?room='+s.room)).posts[0].wallet,sol)
 const moderate=async(action,target='',payload=null,status=200)=>{
  const d=payload||await make({action,target,body:''})
