@@ -1,10 +1,6 @@
 import {encodeFunctionData,isAddressEqual} from 'viem'
 import {EVM_TREASURY,checkQuote} from './fees.js'
-export async function requireAtomic(wallet,owner,chainId){
- let cap
- try{cap=await wallet.getCapabilities({account:owner,chainId})}catch{}
- if(!['ready','supported'].includes(cap?.atomic?.status))throw Error('This wallet does not advertise atomic launches on this chain. Use a wallet supporting EIP-5792 atomic batches. No launch or fee was submitted.')
-}
+export {requireAtomic} from './wallet-check.js'
 export function launchCalls(request,quote,factory){
  checkQuote(quote)
  if(!isAddressEqual(request.address,factory))throw Error('Unexpected launch factory.')

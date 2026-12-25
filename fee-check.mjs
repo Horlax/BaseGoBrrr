@@ -28,7 +28,7 @@ const wallet=createWalletClient({account:owner,chain:base,transport:custom({requ
  throw Error(method)
 }})})
 await requireAtomic(wallet,owner,8453)
-await assert.rejects(requireAtomic({getCapabilities:async()=>({atomic:{status:'unsupported'}})},owner,8453))
+await assert.rejects(requireAtomic({request:async()=>({'0x2105':{atomic:{status:'unsupported'}}})},owner,8453))
 await wallet.sendCalls({account:owner,chain:base,forceAtomic:true,calls})
 assert.equal(batch.atomicRequired,true)
 assert.equal(batch.calls.length,2)

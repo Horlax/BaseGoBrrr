@@ -156,3 +156,5 @@ dialog.memeStudio{max-width:490px}
  .memeStudio .memeBar{margin:7px 0}
  .memeStudio .editorButtons{margin-top:8px}
 }
+#form .ticket button.walletCheck{display:block;width:100%;min-height:44px;padding:12px 8px;margin:14px 0 8px;border:1px solid var(--line);border-radius:13px;font-size:.94rem;font-weight:740;color:var(--blue);background:var(--selected)}
+#form .ticket button.walletCheck:hover{border-color:var(--edge)}

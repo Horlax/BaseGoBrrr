@@ -1,3 +1,4 @@
+import {walletOptions,WalletCheckError} from './wallet-check.js'
 import {planner} from './reserve.js'
 import {previewPair} from './asset-ui.js'
 import {assetPicker,choice,pickWallet,stockRewardButton} from './chooser.js'
@@ -33,7 +34,13 @@ const message=e=>e?.code===4001||e?.cause?.code===4001?'Request declined in wall
 function notify(s){const n=$('#alert');n.textContent=s;n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,5200)}
 function close(){if(!submitting){active?.abort();modal.close()}}
 $('#modal .close').onclick=close;modal.oncancel=e=>{if(submitting)e.preventDefault();else active?.abort()}
-function error(e){show('Check required',el('p',message(e),'error'),btn('Go back',close))}
+function error(e){
+ if(e instanceof WalletCheckError){
+  show('Wallet check · '+network,el('p',message(e),'error'),el('code',e.codeLabel),
+   btn('Check again',checkWallet),btn('Choose wallet',()=>{close();connect(checkWallet)}),btn('Go back',close,'plain'))
+  return
+ }
+ show('Check required',el('p',message(e),'error'),btn('Go back',close))}
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function save(key,data){try{localStorage.setItem(key,JSON.stringify(data))}catch{notify('Local storage blocked. Save your transaction hash separately.')}}
 const providers=new Map()
@@ -52,9 +59,9 @@ async function attach(wallet,after){
  detach();provider=wallet;provider.on?.('accountsChanged',resetAccount);provider.on?.('chainChanged',networkChanged);resetAccount(accounts);close();if(after)after()}catch(e){error(e)}
 }
 function connect(after){
- if(!providers.size&&window.ethereum)providers.set(window.ethereum,'Browser wallet')
- if(!providers.size)return show('Connect wallet',el('p','Open this site in a wallet browser or install a browser wallet such as MetaMask or Coinbase Wallet. Then reload this page. BaseGoBrrr will never ask for a seed phrase.'),btn('Copy site link',()=>copy(location.href)))
- pickWallet([...providers],network,wallet=>attach(wallet,after))
+ const options=walletOptions(providers,window)
+ if(!options.length)return show('Connect wallet',el('p','Open this site in a wallet browser or install a browser wallet such as MetaMask or Coinbase Wallet. Then reload this page. BaseGoBrrr will never ask for a seed phrase.'),btn('Copy site link',()=>copy(location.href)))
+ pickWallet(options,network,wallet=>attach(wallet,after))
 }
 setTradingWallet({connect,disconnect:detach,current:()=>account&&provider?{owner:account,provider}:null})
 $('#wallet').onclick=()=>account?show('Connected wallet',el('code',account),btn('Copy address',()=>copy(account)),btn('Disconnect from BaseGoBrrr',detach)):connect()
@@ -141,6 +148,31 @@ function remember(owner,item){save(historyKey(owner),[item,...records(owner).fil
 const recordLink=item=>item.hash?receiptLink(item.hash):el('code','Batch ID: '+item.batchId)
 const checkRecord=(owner,item)=>item.batchId&&!item.hash?resolveBatch(owner,item):resolveReceipt(owner,item)
 const walletFor=owner=>createWalletClient({account:owner,chain,transport:custom(provider,{retryCount:0})})
+async function checkWallet(){
+ if(submitting)return
+ if(!account)return connect(checkWallet)
+ const owner=account,source=provider
+ const current=active=new AbortController()
+ const stillHere=()=>active===current&&!current.signal.aborted&&source===provider&&owner===account&&modal.open
+ show('Checking wallet',el('p','Checking whether your wallet can combine both launch calls on '+network+'. No payment or signature is needed.'),btn('Cancel',close))
+ try{
+  const chainId=Number(await source.request({method:'eth_chainId'}))
+  if(!stillHere())return
+  if(chainId!==chain.id)throw new WalletCheckError('NETWORK','Select '+network+' in your wallet, then check again.')
+  const status=await requireAtomic(walletFor(owner),owner,chain.id)
+  if(!stillHere())return
+  await ensureNetwork(owner,false)
+  if(!stillHere())return
+  const ready=status==='ready'
+  show(ready?'Wallet upgrade required':'Wallet supports launch batches',
+   el('p',network+' · '+short(owner)),el('code',status.toUpperCase()),
+   el('p',ready?'Your wallet may ask to upgrade this account before launching. Review the permissions carefully. Cancel if you are unsure.':'The wallet reports it can submit both calls together. Review launch will check your token and fees.'),
+   el('p','No transaction was sent. This check does not guarantee a launch.'),btn('Back to draft',close,'primary'))
+ }catch(e){if(stillHere())error(e)}
+}
+const testWallet=btn('Check wallet compatibility',checkWallet,'walletCheck')
+testWallet.id='walletCheck'
+$('#review').before(testWallet)
 form.onsubmit=async e=>{
  e.preventDefault()
  if(submitting)return
