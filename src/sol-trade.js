@@ -1,4 +1,5 @@
-import {PublicKey,VersionedTransaction,ComputeBudgetProgram,SystemProgram,Connection} from '@solana/web3.js'
+import {verifiedSolana} from './sol-rpc.js'
+import {PublicKey,VersionedTransaction,ComputeBudgetProgram,SystemProgram} from '@solana/web3.js'
 import {NATIVE_MINT,TOKEN_PROGRAM_ID,TOKEN_2022_PROGRAM_ID,ASSOCIATED_TOKEN_PROGRAM_ID,getAssociatedTokenAddressSync,unpackMint,unpackAccount} from '@solana/spl-token'
 import {Buffer} from 'buffer'
 import bs58 from 'bs58'
@@ -28,19 +29,12 @@ export function inspectSol(tx,owner,buy,amount){
  }
  check(swaps===1)
 }
-async function mainnet(){
- for(const url of ['https://solana-rpc.publicnode.com','https://api.mainnet-beta.solana.com']){
- const rpc=new Connection(url,{commitment:'confirmed',disableRetryOnRateLimit:true,fetch:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(9500)})})
- try{if(await rpc.getGenesisHash()==='5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d')return rpc}catch{}
- }
- throw Error('Could not verify Solana mainnet. Try again shortly.')
-}
 export function adapter(n,c){
  const token=new PublicKey(c.addr)
  check(!token.equals(NATIVE_MINT),'Select a different token to trade with SOL.')
  let conn,program
  async function precision(){
- conn=await mainnet()
+ conn=(await verifiedSolana()).rpc
  const info=await conn.getAccountInfo(token)
  check(info&&(info.owner.equals(TOKEN_PROGRAM_ID)||info.owner.equals(TOKEN_2022_PROGRAM_ID)),'Could not verify token mint.')
  program=info.owner

@@ -1,3 +1,4 @@
+import {solanaWallets,connectSolana} from './sol-wallet.js'
 import {pickWallet} from './chooser.js'
 import {parseUnits,formatUnits} from 'viem'
 import {net} from './networks.js'
@@ -146,11 +147,11 @@ export function order(box,c,n,tokenImage,signal){
  }
  function connect(){
  if(shared&&!!net.chain===!!n.chain)return shared.connect(()=>connected(shared.current()))
- const options=sol?[[window.phantom?.solana||window.solana,'Phantom'],[window.solflare,'Solflare']]:announced.size?[...announced]:[[window.ethereum,'Browser wallet']]
+ const options=sol?solanaWallets(window):announced.size?[...announced]:[[window.ethereum,'Browser wallet']]
  const found=options.filter(([provider])=>sol?provider?.signTransaction:provider?.request)
- if(!found.length){status.textContent='Open BaseGoBrrr in '+(sol?'Phantom or Solflare':'a wallet browser such as MetaMask')+' and select '+n.name+'.';return}
+ if(!found.length){status.textContent='Open BaseGoBrrr in '+(sol?'OKX Wallet, Phantom or Solflare':'a wallet browser such as MetaMask')+' and select '+n.name+'.';return}
  pickWallet(found,n.name,async provider=>{try{
- const owner=sol?(await provider.connect()).publicKey.toBase58():(await provider.request({method:'eth_requestAccounts'}))[0]
+ const owner=sol?await connectSolana(provider):(await provider.request({method:'eth_requestAccounts'}))[0]
  connected({owner,provider})
  }catch(e){fail(e)}})
  }

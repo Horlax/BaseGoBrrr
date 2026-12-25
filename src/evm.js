@@ -1,3 +1,4 @@
+import {reviewActions,displayAmount} from './review-actions.js'
 import {rewardPanel} from './reward-ui.js'
 import {checkRouter,router,simulatePaid} from './paid-launch.js'
 import {launchArt} from './launch-art.js'
@@ -202,28 +203,38 @@ if(direct){
  $('#protocolFee').parentElement.after(row)
 }
 $('#review').before(testWallet)
+const amount=(v,up=true)=>displayAmount(v,chain.nativeCurrency.decimals,unit,up)
+function budgetRows(box,owner,balance,charges,total,partial=false){
+ const missing=total>balance?total-balance:0n
+ const values={'Available':balance,...charges,'Estimated total':total,...(missing?{'Estimated shortfall':missing}:{})}
+ const rows={'Wallet':short(owner)},exact={}
+ for(const [label,v] of Object.entries(values)){
+  const prefix=partial&&label.startsWith('Estimated')?'At least ':''
+  rows[label]=prefix+amount(v,label!=='Available')
+  exact[label]=prefix+formatUnits(v,chain.nativeCurrency.decimals)+' '+unit
+ }
+ if(direct)rows['Platform launch fee']='$0'
+ const details=el('details',null,'exactAmounts')
+ details.append(el('summary','Exact amounts'),metrics(exact))
+ box.append(el('h3',missing?'More '+unit+' needed on '+network:'Estimated cost on '+network),metrics(rows),details)
+}
 function costPanel(cost,owner){
  const box=el('div',null,'baseBudget')
- const shortfall=cost.shortfall>0n
- box.append(el('h3',shortfall?'More ETH needed on Base':'Estimated cost on Base'))
- const totals={'Wallet':short(owner),'ETH on Base':eth(cost.balance),'Platform launch fee':'$0','First buy + factory':eth(cost.value),'Network estimate':(cost.partial?'At least ':'≈ ')+eth(cost.network),'Estimated total':(cost.partial?'At least ':'≈ ')+eth(cost.total)}
- if(shortfall)totals['Estimated shortfall']=(cost.partial?'At least ':'≈ ')+eth(cost.shortfall)
- box.append(metrics(totals))
+ budgetRows(box,owner,cost.balance,{'Platform launch fee':0n,'First buy + factory':cost.value,'Network estimate':cost.network},cost.total,cost.partial)
  const details=el('details')
  details.append(el('summary','Network fee breakdown'),metrics({'Base execution':eth(cost.execution),'Ethereum data':eth(cost.data),'Operator fee':eth(cost.operator)}))
  box.append(details)
  if(cost.partial)box.append(el('p','One or more network charges are unavailable and excluded from this estimate. The final cost can be higher.','warning'))
- if(shortfall){
+ if(cost.shortfall>0n){
   box.append(el('p','Nothing was sent. This review is free. Launching uses ETH on Base for network costs. ETH on other networks and wrapped ETH do not count toward this balance.'))
-  box.append(btn('Refresh estimate',()=>{close();form.requestSubmit()},'primary'),btn('Back to draft',close))
  }else box.append(el('p','Network fees change. Check the final cost in your wallet before signing.'))
  return box
 }
-form.onsubmit=async e=>{
- e.preventDefault()
- if(submitting)return
+form.onsubmit=e=>{e.preventDefault();reviewLaunch()}
+async function reviewLaunch(automatic=false){
+ if(submitting||automatic&&!account)return
  const d=data()
- active=null
+ active?.abort();active=null
  try{
  validUrl(d.image,true);for(const k of ['website','x','telegram'])validUrl(d[k])
  if(!Object.hasOwn(quotes,d.pair))throw Error('Choose an available trading pair before reviewing.')
@@ -233,7 +244,7 @@ form.onsubmit=async e=>{
  for(const row of document.querySelectorAll('.teamLine:not([hidden])'))if(!row.querySelector('input').value.trim())throw Error('Fill in or remove empty wallet rows.')
  const pending=records(owner).find(r=>r.pending)
  if(pending)return show('Check your previous launch',el('p','Confirm the status before you launch again.'),recordLink(pending),btn('Check receipt',()=>checkRecord(owner,pending)),btn('Review pending record',()=>managePending(owner,pending)))
- await ensureNetwork(owner,true)
+ await ensureNetwork(owner,!automatic)
  active=new AbortController();const signal=active.signal
  show('Checking launch',el('p','Checking the pool, token address and transaction against '+network+' mainnet. No funds have moved.'),btn('Cancel',close))
  const wallet=walletFor(owner)
@@ -266,23 +277,30 @@ form.onsubmit=async e=>{
  const terms=direct
   ?[el('p','One Base transaction. No launch fee transfer. '+revenueText),el('p','BaseGoBrrr trading rewards recipient'),el('code',EVM_TREASURY)]
   :[el('p','Platform fee recipient · '+quote.source),el('code',EVM_TREASURY),...(routed?[el('p','One transaction through Multicall3. The platform fee and launch succeed or revert together. Your wallet keeps creator rights.'),a('Inspect Multicall3',explorer+'/address/'+router)]:[el('p','Your wallet must approve the launch with first buy and fee together.')])]
- const costs=cost?[costPanel(cost,owner)]:[]
- if(!direct){
-  const total=tx.request.value+quote.amount+paidGas
-  const amount=v=>formatUnits(v,chain.nativeCurrency.decimals)+' '+unit
-  const box=el('div',null,'baseBudget')
-  box.append(el('h3',paidBalance<total?'More '+unit+' needed on '+network:'Estimated cost on '+network),
-   metrics({'Wallet':short(owner),'Available':amount(paidBalance),'Platform fee':amount(quote.amount),'First buy + factory':amount(tx.request.value),[routed?'Estimated gas':'Est. factory gas']:amount(paidGas),'Estimated total':amount(total),...(paidBalance<total?{'Estimated shortfall':amount(total-paidBalance)}:{})}),
-   el('p','Gas can change. '+(routed?'Check your wallet for final costs.':'Wallet batch overhead is extra.')))
-  if(paidBalance<total)return show('Review '+d.name,box,el('p','Nothing was sent. You need native '+unit+' on '+network+'.'),btn('Refresh estimate',()=>{close();form.requestSubmit()},'primary'),btn('Back to draft',close))
-  costs.push(box)
+ const required=cost?cost.total:tx.request.value+quote.amount+paidGas
+ const balance=cost?cost.balance:paidBalance
+ const box=cost?costPanel(cost,owner):el('div',null,'baseBudget')
+ if(!cost){
+  budgetRows(box,owner,balance,{'Platform fee':quote.amount,'First buy + factory':tx.request.value,[routed?'Estimated gas':'Est. factory gas']:paidGas},required)
+  box.append(el('p','Gas can change. '+(routed?'Check your wallet for final costs.':'Wallet batch overhead is extra.')))
+  if(balance<required)box.append(el('p','Nothing was sent. Only native '+unit+' on '+network+' counts toward this balance.'))
  }
- if(cost?.shortfall>0n)return show('Review '+d.name,...costs,info,...terms,el('p','A new review can produce a different token address. No launch was submitted.'))
- const confirm=btn('Confirm in wallet',()=>sendLaunch(owner,tx,quote,d.name),'primary')
- show('Launch '+d.name+'?',...costs,info,el('p','Quote asset · '+d.pair),...(quotes[d.pair].match(/^0x0+$/)?[]:[el('code',quotes[d.pair])]),...[d.image,d.description,d.website,d.x,d.telegram].filter(Boolean).map(text=>el('p',text)),...terms,...slots.flatMap((slot,i)=>[el('p',(i?'Co-creator '+i:'Your wallet')+' · '+slot.bps/100+'% of creator rewards'),el('code',slot.recipient)]),...(tx.minimum?[el('p','Minimum received after first buy at 1% slippage: '+formatEther(tx.minimum)+' '+d.symbol)]:[]),el('p','Expected token address'),el('code',tx.expectedAddress),a('Check factory on explorer',explorer+'/address/'+factory),el('p','All supply enters permanent liquidity. Name, ticker, metadata and percentage splits are locked. No reserved tokens.'),el('p','Irreversible. Check the final network fee in your wallet, including L1 data costs. Trading can result in total loss.','warning'),confirm)
+ box.append(el('p','Refreshing an estimate can change the expected token address.'))
+ const actions=reviewActions({
+  balance,required,unit,network,decimals:chain.nativeCurrency.decimals,signal,
+  current:()=>modal.open&&actions.isConnected&&account===owner&&!submitting,
+  readBalance:()=>rpc.getBalance({address:owner}),
+  onConfirm:()=>sendLaunch(owner,tx,quote,d.name,required),
+  refresh:automatic=>{
+   close()
+   if(automatic&&JSON.stringify(data())===JSON.stringify(d)&&form.checkValidity())reviewLaunch(true)
+   else if(!automatic)form.requestSubmit()
+  },back:close
+ })
+ show('Review '+d.name,box,info,el('p','Quote asset · '+d.pair),...(quotes[d.pair].match(/^0x0+$/)?[]:[el('code',quotes[d.pair])]),...[d.image,d.description,d.website,d.x,d.telegram].filter(Boolean).map(text=>el('p',text)),...terms,...slots.flatMap((slot,i)=>[el('p',(i?'Co-creator '+i:'Your wallet')+' · '+slot.bps/100+'% of creator rewards'),el('code',slot.recipient)]),...(tx.minimum?[el('p','Minimum received after first buy at 1% slippage: '+formatEther(tx.minimum)+' '+d.symbol)]:[]),el('p','Expected token address'),el('code',tx.expectedAddress),a('Check factory on explorer',explorer+'/address/'+factory),el('p','All supply enters permanent liquidity. Name, ticker, metadata and percentage splits are locked. No reserved tokens.'),el('p','Irreversible. Check the final network fee in your wallet, including L1 data costs. Trading can result in total loss.','warning'),actions)
  }catch(err){if(err.name!=='AbortError'&&!active?.signal.aborted)error(err)}
 }
-async function sendLaunch(owner,tx,quote,tokenName){
+async function sendLaunch(owner,tx,quote,tokenName,required){
  if(submitting)return
  let asked=false,item
  try{
@@ -297,8 +315,8 @@ async function sendLaunch(owner,tx,quote,tokenName){
  }else{
   if(!direct&&tx.request.functionName!=='createLaunchAndBuy')throw Error('Review the standard launch again.')
   await rpc.simulateContract(tx.request)
-  if(await rpc.getBalance({address:owner})<tx.request.value+quote.amount)throw Error('Insufficient '+unit+' balance.')
  }
+ if(await rpc.getBalance({address:owner})<required)throw Error('The '+unit+' balance is now below the estimate. Review your launch again.')
  await ensureNetwork(owner,false)
  if(!direct)checkQuote(quote)
  if(Number(tx.deadline)<Date.now()/1000+30)throw Error('Launch quote expired. Review again.')

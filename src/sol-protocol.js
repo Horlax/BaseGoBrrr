@@ -1,31 +1,26 @@
+import {verifiedSolana,rpcRead} from './sol-rpc.js'
+export {endpoints} from './sol-rpc.js'
 import {quoteFee,SOL_TREASURY} from './fees.js'
-import {Connection,PublicKey,Keypair,TransactionMessage,VersionedTransaction,ComputeBudgetProgram,SystemProgram} from '@solana/web3.js'
+import {PublicKey,Keypair,TransactionMessage,VersionedTransaction,ComputeBudgetProgram,SystemProgram} from '@solana/web3.js'
 import {PUMP_SDK,PUMP_PROGRAM_ID,GLOBAL_PDA,bondingCurvePda,pumpIdl} from '@pump-fun/pump-sdk'
 import bs58 from 'bs58'
 import {Buffer} from 'buffer'
 import {TOKEN_2022_PROGRAM_ID,unpackMint,getExtensionData,ExtensionType} from '@solana/spl-token'
-const genesis='5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d'
 export const program=PUMP_PROGRAM_ID.toBase58()
 if(program!=='6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P')throw Error('Unexpected Pump program')
 const mintAuthority=PublicKey.findProgramAddressSync([Buffer.from('mint-authority')],PUMP_PROGRAM_ID)[0]
 const discriminator=pumpIdl.instructions.find(i=>i.name==='create_v2').discriminator
-export const endpoints=['https://solana-rpc.publicnode.com','https://api.mainnet-beta.solana.com']
-export async function connectRPC(){
- for(const endpoint of endpoints){
- try{
- const rpc=new Connection(endpoint,{commitment:'confirmed',disableRetryOnRateLimit:true,fetch:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12500)})})
- if(await rpc.getGenesisHash()!==genesis)continue
+export async function verifyPump(rpc){
  const info=await rpc.getAccountInfo(GLOBAL_PDA)
- if(!info?.owner.equals(PUMP_PROGRAM_ID))continue
+ if(!info?.owner.equals(PUMP_PROGRAM_ID))throw Error('Invalid Pump.fun account owner.')
  const state=PUMP_SDK.decodeGlobal(info)
- if(state.createV2Enabled)return {rpc,state}
- }catch{}
- }
- throw Error('Could not verify Pump.fun on Solana mainnet. Try again shortly.')
+ if(!state.createV2Enabled)throw Object.assign(Error('Pump.fun creation is currently disabled. No transaction was requested.'),{code:'PUMP_PAUSED'})
+ return state
 }
+export const connectRPC=()=>verifiedSolana(verifyPump)
 export async function getLaunch(rpc,signature){
  if(!/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(signature)||bs58.decode(signature).length!==64)throw Error('Invalid transaction signature.')
- const res=await fetch(rpc.rpcEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:1,jsonrpc:'2.0',method:'getTransaction',params:[signature,{commitment:'confirmed',encoding:'json',maxSupportedTransactionVersion:1}]}),signal:AbortSignal.timeout(14000)})
+ const res=await rpcRead(rpc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:1,jsonrpc:'2.0',method:'getTransaction',params:[signature,{commitment:'confirmed',encoding:'json',maxSupportedTransactionVersion:1}]}),signal:AbortSignal.timeout(14000)})
  const {result}=await res.json()
  if(!result?.meta||result.meta.err||result.transaction.signatures[0]!==signature)throw Error('Solana transaction unavailable or failed.')
  const {accountKeys,instructions}=result.transaction.message,loaded=result.meta.loadedAddresses
@@ -74,6 +69,7 @@ export async function prepareSol(d,owner,rpc,signal){
  const {blockhash,lastValidBlockHeight}=await rpc.getLatestBlockhash()
  const built=await build(d,owner,blockhash,quote.amount)
  const before=await rpc.getBalance(new PublicKey(owner))
+ if(before<=Number(quote.amount))throw Error('This wallet has '+before/1e9+' SOL on Solana. The platform fee alone is about '+Number(quote.amount)/1e9+' SOL. Network fees and account rent also require SOL. Nothing was sent.')
  const [post,fee]=await Promise.all([simulate(rpc,built.tx,owner),rpc.getFeeForMessage(built.tx.message)])
  const cost=before-post
  if(fee.value==null||cost<fee.value+Number(quote.amount)||cost>50000000+Number(quote.amount))throw Error('Unexpected cost or balance change. Review again.')

@@ -1,3 +1,5 @@
+import {solanaWallets,connectSolana} from './sol-wallet.js'
+import {SolanaUnavailable} from './sol-rpc.js'
 import {rewardPanel} from './reward-ui.js'
 import {planMetadata,publishPlan,hostedMetadata} from './sol-metadata.js'
 import {safeArt} from './launch-art.js'
@@ -98,7 +100,7 @@ lookup.placeholder='Paste a Solana mint or launch signature'
 lookup.setAttribute('aria-label',lookup.placeholder)
 lookup.pattern='[1-9A-HJ-NP-Za-km-z]{32,44}|[1-9A-HJ-NP-Za-km-z]{80,90}'
 $('#lookup').onsubmit=e=>{e.preventDefault();openMint(lookup.value)}
-$('#help').onclick=()=>show('Launch on Solana',el('p','Connect Phantom or Solflare on Solana mainnet. Review your token details and the SOL estimate. By default we publish the details when you confirm, before requesting a wallet signature. The review simulates creating a Token-2022 mint and a Pump.fun bonding curve.'),el('p','The wallet signs only after you confirm. BaseGoBrrr charges approximately $0.20 in SOL only when the launch succeeds. The fee is included atomically with the launch. Pump.fun manages trading fees; BaseGoBrrr takes no trading fee. Metadata at an HTTPS link may change.'),el('p','Network fees may apply even on failed transactions. Tokens can lose all value.','warning'),a('View Pump program',$('footer a').href))
+$('#help').onclick=()=>show('Launch on Solana',el('p','Connect OKX Wallet, Phantom or Solflare on Solana mainnet. Review your token details and the SOL estimate. By default we publish the details when you confirm, before requesting a wallet signature. The review simulates creating a Token-2022 mint and a Pump.fun bonding curve.'),el('p','The wallet signs only after you confirm. BaseGoBrrr charges approximately $0.20 in SOL only when the launch succeeds. The fee is included atomically with the launch. Pump.fun manages trading fees; BaseGoBrrr takes no trading fee. Metadata at an HTTPS link may change.'),el('p','Network fees may apply even on failed transactions. Tokens can lose all value.','warning'),a('View Pump program',$('footer a').href))
 function paint(){
  form.elements.symbol.value=form.elements.symbol.value.toUpperCase()
  const d=data()
@@ -120,16 +122,25 @@ form.elements.image.onchange=image
 form.oninput=paint;paint();image()
 function clear(){form.reset();customMeta.open=false;paint();image();close()}
 $('#clear').onclick=()=>show('Clear Solana draft?',el('p','Other networks keep their drafts.'),btn('Clear draft',clear))
-let connection
-async function getRPC(){
+let connection,connectedAt=0
+async function getRPC(fresh=false){
+ if(fresh||Date.now()-connectedAt>60000){
+  connection=null
+  connectedAt=Date.now()
+ }
+ const pending=connection??=connectRPC()
  try{
- const {rpc,state}=await(connection??=connectRPC())
- $('#health').textContent='You’ll confirm in your Solana wallet.'
- $('#supply').textContent=(Number(state.tokenTotalSupply.toString())/1e6).toLocaleString('en-US')
+ const {rpc,state}=await pending
+ if(pending===connection){
+  $('#health').textContent='Solana mainnet verified · Confirm in your wallet after review.'
+  $('#supply').textContent=(Number(state.tokenTotalSupply.toString())/1e6).toLocaleString('en-US')
+ }
  return rpc
  }catch(e){
- connection=null;$('#supply').textContent='Unavailable'
- $('#health').replaceChildren(btn('Retry Solana connection',()=>getRPC().catch(error),'plain'))
+ if(pending===connection){
+  connection=null;$('#supply').textContent='Unavailable'
+  $('#health').replaceChildren(btn('Retry Solana connection',()=>getRPC(true).catch(error),'plain'))
+ }
  throw e
  }
 }
@@ -142,8 +153,8 @@ function reset(){
 }
 async function attach(wallet,after){
  try{
- const {publicKey}=await wallet.connect()
- reset();provider=wallet;account=publicKey.toBase58()
+ const owner=await connectSolana(wallet)
+ reset();provider=wallet;account=owner
  provider.on?.('accountChanged',reset);provider.on?.('disconnect',reset)
  $('#wallet span').textContent=short(account)
  if(location.hash==='#studio')studio()
@@ -151,9 +162,9 @@ async function attach(wallet,after){
  }catch(e){error(e)}
 }
 function connect(after){
- const wallets=[['Phantom',window.phantom?.solana||window.solana],['Solflare',window.solflare]].filter(([,w])=>w?.signTransaction&&w?.connect)
- if(!wallets.length)return show('Connect a Solana wallet',el('p','Open this site in Phantom or Solflare, or install the browser extension and reload. Select Solana mainnet. Never share a seed phrase.'),btn('Copy site link',()=>copy(location.href)))
- pickWallet(wallets.map(([name,w])=>[w,name]),'Solana',w=>attach(w,after))
+ const wallets=solanaWallets(window)
+ if(!wallets.length)return show('Connect a Solana wallet',el('p','Open this site in OKX Wallet, Phantom or Solflare, or install the browser extension and reload. Select Solana mainnet. Never share a seed phrase.'),btn('Copy site link',()=>copy(location.href)))
+ pickWallet(wallets,'Solana',w=>attach(w,after))
 }
 setTradingWallet({connect,disconnect:reset,current:()=>account&&provider?{owner:account,provider}:null})
 $('#wallet').onclick=()=>account?show('Solana wallet',el('code',account),btn('Copy address',()=>copy(account)),btn('Disconnect from BaseGoBrrr',reset)):connect()
@@ -174,13 +185,20 @@ form.onsubmit=async e=>{
  d.uri=plan.uri
  if(!plan.auto)await checkMetadata(d,signal)
  if(signal.aborted)return
- const rpc=await getRPC()
+ const rpc=await getRPC(true)
  if(signal.aborted)return
+ requireOwner(owner)
  const built=await prepareSol(d,owner,rpc,signal)
  if(signal.aborted)return
  requireOwner(owner)
  show('Launch '+d.name+'?',metrics({'Network':'Solana mainnet','Curve':d.symbol+' / SOL','Supply':$('#supply').textContent,'First buy':'None','BaseGoBrrr fee':'≈ '+sol(Number(built.quote.amount))+' ($0.20)','Network fee':sol(built.fee),'Protocol / rent estimate':sol(built.cost-built.fee-Number(built.quote.amount)),'Est. total incl. platform fee':sol(built.cost)}),el('p','Platform fee recipient · '+built.quote.source),el('code',SOL_TREASURY),el('p','Creator and payer'),el('code',owner),el('p','Expected mint'),el('code',built.mint),...reviewMetadata(plan),el('p','Pump.fun sets trading fees. A signed launch is irreversible and network fees may apply even if it fails.','warning'),btn(plan.auto?'Publish & continue to wallet':'Confirm in wallet',()=>send(owner,d,built,rpc,plan),'primary'))
- }catch(e){if(!signal.aborted)error(e)}
+ }catch(e){
+ if(signal.aborted)return
+ if(e instanceof SolanaUnavailable||e.message?.includes('Solana could not complete')){
+  connection=null
+  show('Solana connection interrupted',el('p',message(e),'error'),el('p','Your draft is safe. No launch or payment was sent.'),btn('Retry review',()=>{close();form.requestSubmit()},'primary'),btn('Back to draft',close))
+ }else error(e)
+ }
 }
 function reviewMetadata(plan){
  if(!plan.auto)return [el('p','Your metadata link'),a('View metadata',validUrl(plan.uri,true))]
