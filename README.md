@@ -2,7 +2,7 @@
 
 **Built by [Horlax](https://github.com/Horlax)**
 
-[Open the launchpad](https://liftoff-base-horlax.icylapis16.chatgpt.site) · [Create a coin](https://liftoff-base-horlax.icylapis16.chatgpt.site/#create) · [Try the reserve planner](https://liftoff-base-horlax.icylapis16.chatgpt.site/#create/reserve)
+[Open the launchpad](https://basegobrrr.icylapis16.chatgpt.site) · [Create a coin](https://basegobrrr.icylapis16.chatgpt.site/#create) · [Try the reserve planner](https://basegobrrr.icylapis16.chatgpt.site/#create/reserve)
 
 <img src="public/brrr.png" width="160" alt="BaseGoBrrr mascot">
 
