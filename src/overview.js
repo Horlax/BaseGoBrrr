@@ -160,7 +160,7 @@ export function overview(root,c,n,launch,signal,ui){
  }
  trades.hidden=true;heading();render()
  // Keep the launch logo independent of market snapshots, including empty image_url fields.
- if(n.chain)launchArt(c.network,c.addr).then(url=>{
+ if(n.chain||launch?.art)(launch?.art||launchArt(c.network,c.addr)).then(url=>{
  if(signal.aborted||!url||url===c.launchImage)return
  c.launchImage=url
  heading()

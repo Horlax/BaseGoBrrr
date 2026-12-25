@@ -221,7 +221,7 @@ export function showOverview(launch=null){
 }
 function setLabel(){
  const label=$('#marketLabel');label.replaceChildren()
- if(network)label.append(chainLabel(chainFor(network).name,'span'))
+ if(network)label.append(chainLabel(chainFor(network).name,'span',chainFor(network)))
  else{const stack=el('span','stack');stack.append(...networks.slice(0,3).map(n=>chainLogo(n)));label.append(stack,'All chains')}
 }
 const pathFor=(net,sort,q)=>{
@@ -243,7 +243,8 @@ async function load(force=false,quiet=false){
  if(request!==requestNo)return
  if(fresh.every(item=>item.status==='rejected')){coins=result;draw();note.textContent='Could not refresh. Showing saved snapshots.';return}
  const map=new Map(fresh.flatMap(r=>r.value||[]).map(c=>[c.uid,c]))
- saved=saved.map(c=>map.get(c.uid)||c);saveList();result=result.map(c=>map.get(c.uid)||c)
+ const update=c=>map.has(c.uid)?{...c,...map.get(c.uid)}:c
+ saved=saved.map(update);saveList();result=result.map(update)
  }
  }else{
  result=await fetchRows(pathFor(network,mode,q),force)

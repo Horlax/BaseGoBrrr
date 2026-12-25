@@ -42,7 +42,7 @@ export async function infoFor(rpc,mint){
  const meta=getExtensionData(ExtensionType.TokenMetadata,coin.tlvData)
  let offset=64
  const read=()=>{const len=meta.readUInt32LE(offset);offset+=4;const v=meta.subarray(offset,offset+len).toString();offset+=len;return v}
- return {mint:mint.toBase58(),name:read(),symbol:read(),creator:data.creator.toBase58(),complete:data.complete,supply:Number(coin.supply)/10**coin.decimals}
+ return {mint:mint.toBase58(),name:read(),symbol:read(),uri:read(),creator:data.creator.toBase58(),complete:data.complete,supply:Number(coin.supply)/10**coin.decimals}
 }
 export async function feed(rpc,before){
  const txs=await rpc.getSignaturesForAddress(mintAuthority,{limit:8,before})

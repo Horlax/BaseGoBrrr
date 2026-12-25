@@ -106,3 +106,4 @@ button,a{transition-property:transform,box-shadow,border-color}
 @media(max-width:620px){
  :root:is([data-theme=midnight],[data-theme=dark]) .hero{background:radial-gradient(ellipse 84% 48% at 57% 95%,var(--flare),transparent),linear-gradient(var(--panel) 28%,var(--glow))}
 }
+@media(max-width:355px){#marketLabel .chain-logo{display:inline-block;width:16px;height:16px;flex:none}}

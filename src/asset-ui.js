@@ -24,3 +24,20 @@ export function previewPair(host,symbol){
  if(symbol)host.replaceChildren(assetLogo(symbol),symbol)
  else host.textContent='Select asset'
 }
+
+export function stockLogo(symbol,address){
+ const img=document.createElement('img')
+ img.className='tokenMark';img.width=img.height=22;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer'
+ img.src='https://cdn.robinhood.com/ncw_assets/logos/'+address.toLowerCase()+'.png'
+ img.onerror=()=>{
+  const mark=document.createElement('span')
+  mark.className='stockFallback';mark.textContent=symbol.slice(0,2);img.replaceWith(mark)
+ }
+ return img
+}
+
+// Only for reviewed launch pairs whose quote was validated by the protocol.
+export function previewPairLabel(host,pair){
+ const symbol=pair.split(' / ').at(-1)
+ if(Object.hasOwn(assets,symbol))host.prepend(assetLogo(symbol))
+}

@@ -6,9 +6,13 @@ A browser launchpad. Use Node 24, npm ci, npm run build and npm run dev for a lo
 
 Base, BNB Chain, Monad, Robinhood Chain, X Layer, Arc and Elysium use Clanker 5.1.1. Base sends a single factory transaction with an EIP-1193 wallet. On paid EVM networks a standard transaction calls a runtime-checked Multicall3 aggregate3Value with mandatory launch, creator-rights read and treasury payment. The SDK uses the router as factory caller and explicitly names the connected wallet as creator. Review and send simulate the combined transaction and check creator and fee rights. Only an optional paid-chain first buy requires EIP-5792 because the factory sends bought tokens to its caller. The app checks the network, factory, tax, allocation, fee, simulated address and matching event. Native pairs support an optional first buy with a 1% tolerance. Arc uses the USDC token quote. Reward recipients claim from the selected chain's escrow.
 
+## Creator rewards
+
+My launches checks each configured reward asset separately for the selected network and connected address. A positive balance enables a claim. An unreadable balance offers Retry. EVM claims use Clanker escrow, while the combined SOL balance links to Pump.fun.
+
 ## Solana
 
-Phantom or Solflare must support signing versioned transactions. The Pump.fun SDK builds Create V2 with SOL, without a first buy or special modes. Only the new mint keypair is created locally. It signs in memory and is never stored. The connected wallet is the payer and creator. Publish metadata from the form or provide an IPFS or public HTTPS metadata link before review. Keep the image and metadata available. The transaction also contains a SOL transfer to the public BaseGoBrrr treasury, atomic with Pump Create V2. The site estimates cost by simulation, checks the signed message against the review, saves the signature before submission, and checks the confirmed mint. Claims are handled on Pump.fun.
+Phantom or Solflare must support signing versioned transactions. The Pump.fun SDK builds Create V2 with SOL, without a first buy or special modes. Only the new mint keypair is created locally. It signs in memory and is never stored. The connected wallet is the payer and creator. Solana review automatically computes the content-addressed metadata URL locally. The publish button saves and verifies the public JSON before the signature request. The file stays public if signing is cancelled. Creators can use a matching HTTPS or IPFS JSON link instead. Keep the image and metadata available. The transaction also contains a SOL transfer to the public BaseGoBrrr treasury, atomic with Pump Create V2. The site estimates cost by simulation, checks the signed message against the review, saves the signature before submission, and checks the confirmed mint. Claims are handled on Pump.fun.
 
 ## Checks and limitations
 

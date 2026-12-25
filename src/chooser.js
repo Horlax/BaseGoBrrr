@@ -1,4 +1,4 @@
-import {assets,assetLogo} from './asset-ui.js'
+import {assets,assetLogo,stockLogo} from './asset-ui.js'
 import {net,networks} from './networks.js'
 import {chainLabel,chainLogo} from './chain-ui.js'
 import {icon} from './icons.js'
@@ -61,10 +61,7 @@ function stockChooser(onChoose){
  list.replaceChildren()
  for(const [s,a,,name] of matches){
  const b=button('','stockRow',()=>{d.close();onChoose(s)})
- const img=el('img'),nameBox=el('div','chainIdentity')
- img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer'
- img.src='https://cdn.robinhood.com/ncw_assets/logos/'+a.toLowerCase()+'.png'
- img.onerror=()=>img.replaceWith(el('span','stockFallback',s.slice(0,2)))
+ const img=stockLogo(s,a),nameBox=el('div','chainIdentity')
  nameBox.append(el('b','',s),el('small','',name))
  b.append(img,nameBox,el('small','',a.slice(0,6)+'…'+a.slice(-4)))
  b.append(icon('arrow-up-right'))

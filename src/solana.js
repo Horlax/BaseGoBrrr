@@ -1,4 +1,7 @@
-import {assetLogo,previewPair} from './asset-ui.js'
+import {rewardPanel} from './reward-ui.js'
+import {planMetadata,publishPlan,hostedMetadata} from './sol-metadata.js'
+import {safeArt} from './launch-art.js'
+import {assetLogo,previewPair,previewPairLabel} from './asset-ui.js'
 import {icon} from './icons.js'
 import {pickWallet} from './chooser.js'
 import {publishMedia} from './logos.js'
@@ -15,7 +18,10 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.te
 const btn=(label,fn,cls)=>{const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
 const a=(label,url)=>{const l=el('a',label,'link');l.href=url;l.rel='noopener noreferrer';l.target='_blank';return l}
 const short=s=>s.slice(0,6)+'…'+s.slice(-4)
-function metrics(obj){const box=el('div',null,'metrics');for(const [k,v] of Object.entries(obj)){const row=el('div');row.append(el('span',k),el('strong',v));box.append(row)}return box}
+function metrics(obj){const box=el('div',null,'metrics');for(const [k,v] of Object.entries(obj)){const row=el('div'),val=el('strong',v)
+ if(k==='Network')val.replaceChildren(chainLabel(v,'span'))
+ if(k==='Pool'||k==='Curve')previewPairLabel(val,v)
+ row.append(el('span',k),val);box.append(row)}return box}
 function show(title,...nodes){content.replaceChildren(el('h2',title),...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
 let timer,active,provider,account,p,submitting=false,routeId=0
 const message=e=>e?.code===4001||e?.cause?.code===4001?'Request declined in wallet.':String(e?.shortMessage||e?.message||'Could not reach Solana. Please try again.').slice(0,240)
@@ -45,7 +51,8 @@ const openMint=mint=>{close();location.hash='token/'+mint}
 const records=owner=>read('liftoff:solana:'+owner,[]).filter(t=>/^[1-9A-HJ-NP-Za-km-z]{80,90}$/.test(t.hash))
 const remember=(owner,item)=>save('liftoff:solana:'+owner,[item,...records(owner).filter(t=>t.hash!==item.hash)])
 const settings=$('.fields .panel:last-child')
-settings.innerHTML='<h2>Solana launch settings</h2><fieldset class="solPair"><legend>Pair with</legend><div class="fixedPair"><span class="pickText"><b>SOL</b><small>Solana · Native asset</small></span></div><p>All Solana launches here pair with SOL on Pump.fun. Pump.fun sets the trading fees. No first buy or reserved allocation.</p></fieldset><label>Metadata JSON link<input required name="uri" maxlength="200" placeholder="https:// or ipfs:// metadata URI"></label><p>Publish a public copy of your name, ticker, logo link, description and socials here or paste your own metadata link. Publish again after editing.</p>'
+settings.innerHTML='<h2>Solana launch settings</h2><fieldset class="solPair"><legend>Pair with</legend><div class="fixedPair"><span class="pickText"><b>SOL</b><small>Solana · Native asset</small></span></div><p>All Solana launches here pair with SOL on Pump.fun. Pump.fun sets the trading fees. No first buy or reserved allocation.</p></fieldset><div class="metaAuto"><b>Token details</b><span>Automatic</span></div><p>We create the file wallets use to display your logo, description and links. You can review it before publishing.</p><details id="customMeta"><summary>Custom metadata <small>Optional</small></summary><label>Metadata JSON link<input name="uri" maxlength="200" placeholder="https:// or ipfs://" autocomplete="off"></label><p>Only add a link if you host your own matching file. Clear it to use automatic metadata.</p></details>'
+const customMeta=$('#customMeta')
 const solPair=settings.querySelector('.fixedPair')
 solPair.prepend(assetLogo('SOL'))
 solPair.append(icon('check'))
@@ -61,18 +68,11 @@ const download=btn('Download metadata JSON',()=>{
  const link=el('a');link.download=data().symbol+'.json';link.href=URL.createObjectURL(file);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
  }catch(e){error(e)}
 })
-const publish=btn('Publish metadata',async()=>{
- if(!form.elements.name.reportValidity()||!form.elements.symbol.reportValidity())return
- publish.disabled=true
- try{
- const details=JSON.stringify(metadata(data()))
- const url=await publishMedia('metadata',details)
- if(details!==JSON.stringify(metadata(data())))throw Error('Your details changed during publication. Publish the latest version.')
- form.elements.uri.value=url;paint()
- publish.textContent='Published · update metadata'
- }catch(e){error(e)}finally{publish.disabled=false}
-})
-download.id='download';settings.append(publish,download)
+download.id='download';customMeta.append(download)
+const clearLink=btn('Use automatic metadata',()=>{
+ form.elements.uri.value='';paint();customMeta.open=false
+},'plain')
+customMeta.append(clearLink)
 async function checkMetadata(d,signal){
  const expected=metadata(d)
  const res=await fetch(validUrl(d.uri,true),{signal:AbortSignal.any([signal,AbortSignal.timeout(12000)]),credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'})
@@ -80,7 +80,7 @@ async function checkMetadata(d,signal){
  const meta=await res.json()
  for(const k of Object.keys(expected)){
  if(k==='showName')continue
- if((meta[k]??'')!==expected[k])throw Error('Metadata mismatch for '+k+'. Publish your updated metadata.')
+ if((meta[k]??'')!==expected[k])throw Error('Metadata mismatch for '+k+'. Update the file or clear the custom link to use automatic metadata.')
  }
 }
 form.elements.name.maxLength=32
@@ -98,10 +98,14 @@ lookup.placeholder='Paste a Solana mint or launch signature'
 lookup.setAttribute('aria-label',lookup.placeholder)
 lookup.pattern='[1-9A-HJ-NP-Za-km-z]{32,44}|[1-9A-HJ-NP-Za-km-z]{80,90}'
 $('#lookup').onsubmit=e=>{e.preventDefault();openMint(lookup.value)}
-$('#help').onclick=()=>show('Launch on Solana',el('p','Connect Phantom or Solflare on Solana mainnet. Host your metadata JSON and review the SOL estimate. The review simulates creating a Token-2022 mint and a Pump.fun bonding curve.'),el('p','The wallet signs only after you confirm. BaseGoBrrr charges approximately $0.20 in SOL only when the launch succeeds. The fee is included atomically with the launch. Pump.fun manages trading fees; BaseGoBrrr takes no trading fee. Metadata at an HTTPS link may change.'),el('p','Network fees may apply even on failed transactions. Tokens can lose all value.','warning'),a('View Pump program',$('footer a').href))
+$('#help').onclick=()=>show('Launch on Solana',el('p','Connect Phantom or Solflare on Solana mainnet. Review your token details and the SOL estimate. By default we publish the details when you confirm, before requesting a wallet signature. The review simulates creating a Token-2022 mint and a Pump.fun bonding curve.'),el('p','The wallet signs only after you confirm. BaseGoBrrr charges approximately $0.20 in SOL only when the launch succeeds. The fee is included atomically with the launch. Pump.fun manages trading fees; BaseGoBrrr takes no trading fee. Metadata at an HTTPS link may change.'),el('p','Network fees may apply even on failed transactions. Tokens can lose all value.','warning'),a('View Pump program',$('footer a').href))
 function paint(){
  form.elements.symbol.value=form.elements.symbol.value.toUpperCase()
  const d=data()
+ const hasLink=!!d.uri.trim()
+ $('.metaAuto span').textContent=hasLink?'Custom link':'Automatic'
+ clearLink.hidden=!hasLink
+ if(hasLink)customMeta.open=true
  $('#letters').textContent=Array.from(d.symbol||d.name||'?')[0].toUpperCase()
  $('#coin').textContent=d.name.trim()||'Your token'
  $('#ticker').textContent='$'+(d.symbol||'TICKER')
@@ -110,9 +114,11 @@ function paint(){
  save(draft,d)
 }
 for(const [k,v] of Object.entries(read(draft,{})))if(form.elements.namedItem(k)&&typeof v==='string')form.elements.namedItem(k).value=v
+// Links created by the old Publish button were persisted as manual input.
+if(hostedMetadata(form.elements.uri.value))form.elements.uri.value=''
 form.elements.image.onchange=image
 form.oninput=paint;paint();image()
-function clear(){form.reset();paint();image();close()}
+function clear(){form.reset();customMeta.open=false;paint();image();close()}
 $('#clear').onclick=()=>show('Clear Solana draft?',el('p','Other networks keep their drafts.'),btn('Clear draft',clear))
 let connection
 async function getRPC(){
@@ -164,16 +170,25 @@ form.onsubmit=async e=>{
  const {signal}=active
  try{
  show('Checking Solana launch',el('p','Checking your metadata and simulating the launch. No funds have moved.'),btn('Cancel',close))
- await checkMetadata(d,signal)
+ const plan=await planMetadata(metadata(d),d.uri)
+ d.uri=plan.uri
+ if(!plan.auto)await checkMetadata(d,signal)
+ if(signal.aborted)return
  const rpc=await getRPC()
  if(signal.aborted)return
  const built=await prepareSol(d,owner,rpc,signal)
  if(signal.aborted)return
  requireOwner(owner)
- show('Launch '+d.name+'?',metrics({'Network':'Solana mainnet','Curve':d.symbol+' / SOL','Supply':$('#supply').textContent,'First buy':'None','BaseGoBrrr fee':'≈ '+sol(Number(built.quote.amount))+' ($0.20)','Network fee':sol(built.fee),'Protocol / rent estimate':sol(built.cost-built.fee-Number(built.quote.amount)),'Est. total incl. platform fee':sol(built.cost)}),el('p','Platform fee recipient · '+built.quote.source),el('code',SOL_TREASURY),el('p','Creator and payer'),el('code',owner),el('p','Expected mint'),el('code',built.mint),el('p','Public metadata'),el('code',d.uri),a('View metadata',validUrl(d.uri,true)),el('p','Pump.fun sets trading fees. A signed launch is irreversible and network fees may apply even if it fails.','warning'),btn('Confirm in wallet',()=>send(owner,d,built,rpc),'primary'))
+ show('Launch '+d.name+'?',metrics({'Network':'Solana mainnet','Curve':d.symbol+' / SOL','Supply':$('#supply').textContent,'First buy':'None','BaseGoBrrr fee':'≈ '+sol(Number(built.quote.amount))+' ($0.20)','Network fee':sol(built.fee),'Protocol / rent estimate':sol(built.cost-built.fee-Number(built.quote.amount)),'Est. total incl. platform fee':sol(built.cost)}),el('p','Platform fee recipient · '+built.quote.source),el('code',SOL_TREASURY),el('p','Creator and payer'),el('code',owner),el('p','Expected mint'),el('code',built.mint),...reviewMetadata(plan),el('p','Pump.fun sets trading fees. A signed launch is irreversible and network fees may apply even if it fails.','warning'),btn(plan.auto?'Publish & continue to wallet':'Confirm in wallet',()=>send(owner,d,built,rpc,plan),'primary'))
  }catch(e){if(!signal.aborted)error(e)}
 }
-async function send(owner,d,built,rpc){
+function reviewMetadata(plan){
+ if(!plan.auto)return [el('p','Your metadata link'),a('View metadata',validUrl(plan.uri,true))]
+ const details=el('details')
+ details.append(el('summary','Preview public token details'),el('code',JSON.stringify(JSON.parse(plan.body),null,2),'jsonPreview'))
+ return [details,el('p','Continuing publishes this file before your wallet opens. It stays public even if you cancel the transaction.')]
+}
+async function send(owner,d,built,rpc,plan){
  if(submitting)return
  let item
  try{
@@ -183,12 +198,20 @@ async function send(owner,d,built,rpc){
  const [height,balance,post]=await Promise.all([rpc.getBlockHeight(),rpc.getBalance(new PublicKey(owner)),simulate(rpc,built.tx,owner)])
  if(height+12>=built.lastValidBlockHeight||balance-post!==built.cost)throw Error('Estimate changed or expired. Review again.')
  requireOwner(owner);checkQuote(built.quote)
+ const current=await planMetadata(metadata(data()),data().uri)
+ if(current.body!==plan.body||current.uri!==plan.uri||current.auto!==plan.auto)throw Error('Token details changed. Review again.')
+ if(plan.auto){
+  show('Publishing token details',el('p','Saving and verifying the public file before signing.'))
+  await publishPlan(plan,publishMedia)
+ }else await checkMetadata(d,active.signal)
+ if(await rpc.getBlockHeight()+12>=built.lastValidBlockHeight)throw Error('Launch estimate expired. Review again.')
+ requireOwner(owner);checkQuote(built.quote)
  show('Confirm in your wallet',el('p','Check the SOL cost, the $0.20 platform fee and Pump.fun program address. Both launch and platform fee succeed together.'),el('code',program))
  const signed=await provider.signTransaction(built.tx)
  requireOwner(owner)
  checkQuote(built.quote)
  const hash=checkSigned(signed,built)
- item={hash,name:d.name,expected:built.mint,pending:true}
+ item={hash,name:d.name,expected:built.mint,pending:true,image:safeArt(metadata(d).image)}
  remember(owner,item)
  const sent=await rpc.sendRawTransaction(signed.serialize(),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:2})
  if(sent!==hash)throw Error('Signature mismatch. Check your wallet.')
@@ -220,6 +243,24 @@ function archive(owner,item){
  const input=el('input');input.placeholder='Paste the transaction signature'
  show('Archive pending launch?',el('p','Only archive after you verify the transaction failed or expired. Archiving cannot cancel a launch. A duplicate can cost SOL.','warning'),receipt(item.hash),el('code',item.hash),input,btn('Archive after checking',()=>{if(input.value.trim()!==item.hash)return input.focus();remember(owner,{...item,pending:false,archived:true});close();studio()}))
 }
+async function solArt(info){
+ if(!hostedMetadata(info.uri))return ''
+ try{
+ const res=await fetch(info.uri,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(6000)})
+ if(!res.ok)return ''
+ const meta=await res.json()
+ return meta.symbol===info.symbol&&meta.name===info.name?safeArt(meta.image):''
+ }catch{return ''}
+}
+function markRow(line,url){
+ const title=line.querySelector('.ovOpen')
+ if(title&&safeArt(url)){
+ const mark=el('img',null,'launchThumb')
+ mark.width=mark.height=34;mark.alt='';mark.referrerPolicy='no-referrer'
+ mark.onload=()=>title.prepend(mark);mark.src=url
+ }
+ return line
+}
 async function explore(id,before){
  const box=$('#feed'),status=el('p','Reading Solana launches…')
  if(!before)box.replaceChildren(el('h2','Latest launches'))
@@ -240,7 +281,8 @@ async function explore(id,before){
  const mint=await getLaunch(rpc,list[i].signature)
  const info=await infoFor(rpc,mint)
  if(removed({network:'solana',addr:info.mint})){rows[i].remove();continue}
- rows[i].replaceWith(row(info.name+' · $'+info.symbol,short(info.mint),receipt(list[i].signature),btn('Details',()=>openMint(info.mint))))
+ const line=row(info.name+' · $'+info.symbol,short(info.mint),receipt(list[i].signature),btn('Details',()=>openMint(info.mint)))
+ rows[i].replaceWith(line);solArt(info).then(url=>markRow(line,url))
  }catch{}
  }
  }catch(e){status.replaceChildren(btn('Retry Solana launches',()=>{status.remove();explore(id,before)}))}
@@ -252,23 +294,25 @@ async function details(value,id){
  const rpc=await getRPC(),mint=value.length>44?await getLaunch(rpc,value):new PublicKey(value)
  const info=await infoFor(rpc,mint)
  if(routeId!==id)return
- showOverview({addr:info.mint,...info,protocol:'Pump.fun',curve:info.complete?'Complete':'Active',receipt:value.length>44?receipt(value):null})
+ showOverview({addr:info.mint,...info,art:solArt(info),protocol:'Pump.fun',curve:info.complete?'Complete':'Active',receipt:value.length>44?receipt(value):null})
  }catch(e){if(id===routeId)box.replaceChildren(el('h2','Could not verify this launch'),el('p',message(e)),btn('Back to launch feed',()=>location.hash='explore'))}
 }
 async function studio(){
  const owner=account,h=$('#history'),r=$('#rewards')
- h.replaceChildren(el('h2','Solana launches'));r.replaceChildren(el('h2','Creator rewards'))
- const status=el('p',owner?'Reading SOL rewards…':'Connect a Solana wallet to see your SOL rewards.')
- r.append(status,a('Manage rewards on Pump.fun','https://pump.fun/'))
+ h.replaceChildren(el('h2','Solana launches'));r.replaceChildren()
+ const readReward=rewardPanel(r,{owner,connect:()=>connect(),precision:()=>9,
+  note:'Combined SOL rewards from Pump.fun and PumpSwap. Claim through Pump.fun.',
+  load:async()=>{
+   const sdk=new OnlinePumpSdk(await getRPC())
+   const balance=await sdk.getCreatorVaultBalanceBothPrograms(new PublicKey(owner))
+   return BigInt(balance.toString())
+  }
+ })
+ readReward('SOL')
  if(!owner)return h.append(el('p','Connect a wallet to see your saved receipts.'),btn('Connect wallet',()=>connect()))
  const items=records(owner)
  if(!items.length)h.append(el('p','No Solana receipts saved for this wallet.'))
- for(const item of items)h.append(row(item.name,item.mint?short(item.mint):item.archived?'Archived':item.failed?'Failed':'Pending',receipt(item.hash),...(item.failed?[]:[btn(item.mint?'Open':'Check',()=>item.mint?openMint(item.mint):resolve(owner,item))])))
- try{
- const sdk=new OnlinePumpSdk(await getRPC())
- const balance=await sdk.getCreatorVaultBalanceBothPrograms(new PublicKey(owner))
- status.textContent=sol(Number(balance.toString()))+' across Pump.fun and PumpSwap. Claim on Pump.fun.'
- }catch{status.textContent='Could not verify your SOL rewards. Check Pump.fun.'}
+ for(const item of items)h.append(markRow(row(item.name,item.mint?short(item.mint):item.archived?'Archived':item.failed?'Failed':'Pending',receipt(item.hash),...(item.failed?[]:[btn(item.mint?'Open':'Check',()=>item.mint?openMint(item.mint):resolve(owner,item))])),item.image))
 }
 function route(){
  const [key,value]=location.hash.slice(1).split('/'),page=key==='coin'?'token':['home','create','explore','studio','token','rules'].includes(key)?key:'home'

@@ -166,3 +166,38 @@ dialog.memeStudio{max-width:490px}
 #content .baseBudget .metrics>div:last-child{color:var(--blue);font-weight:700}
 #content .baseBudget details{margin:8px 0;padding:8px 0}
 #content .baseBudget button{width:100%;margin-top:8px}
+
+/* Creator rewards */
+#studio .layout{grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr)}
+#studio #rewards{margin-top:0}
+.rewardHead,.rewardSummary,.rewardAction,.rewardState,.metaAuto{display:flex;align-items:center}
+.rewardHead,.rewardSummary,.metaAuto{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rewardHead h2{font-size:1.22rem}
+.rewardSummary{margin-top:17px;color:var(--sub);font-weight:700;font-size:.81rem}
+.rewardSummary .chain-label{color:var(--ink)}
+.rewardSummary .chain-logo{width:19px;height:19px}
+#rewards .rewardNote{margin:12px 0 17px;line-height:1.55;font-size:.86rem}
+.rewardList{margin-top:16px}
+.rewardItem{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.rewardItem .tokenMark,.rewardItem .stockFallback{width:36px;height:36px}
+.rewardBalance,.rewardRight{display:flex;flex-direction:column;gap:5px;min-width:0}
+.rewardBalance b{font-size:.98rem;line-height:1.25;overflow-wrap:anywhere}
+.rewardAmount{color:var(--sub);font-size:.85rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rewardRight{align-items:flex-end;gap:8px;text-align:right}
+.rewardState{gap:5px;font-weight:700;line-height:1.35;font-size:.76rem;color:var(--sub)}
+.rewardState::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+[data-state=ready] .rewardState{color:var(--positive,#08784e)}
+[data-state=error] .rewardState{color:var(--caution,#94410a)}
+[data-state=locked] .rewardState::before{display:none}
+.rewardAction{font-weight:750;font-size:.82rem;justify-content:center;gap:6px;width:fit-content;border-radius:10px;padding:9px 13px;line-height:1.3;min-height:36px}
+.rewardAction svg{width:15px;height:15px}
+#rewards>.rewardAction,[data-state=ready] .rewardAction{background:var(--action);color:white}
+.rewardHead .rewardAction{padding:7px 9px;color:var(--blue)}
+#customMeta{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}
+#customMeta summary{font-weight:700;cursor:pointer}
+#customMeta button{margin:10px 6px 0 0}
+.metaAuto{margin-top:20px}
+.metaAuto span{font-size:.78rem;font-weight:750;color:var(--blue);background:var(--selected);padding:5px 10px;border-radius:8px}
+.jsonPreview{white-space:pre-wrap;overflow-wrap:anywhere;display:block;font-size:.85rem}
+@media(max-width:720px){#rewards{order:-1}.rewardItem{column-gap:10px}.rewardHead h2{font-size:1.14rem}}
+@media(max-width:380px){.rewardItem{grid-template-columns:30px minmax(0,1fr) auto;column-gap:8px}.rewardItem .tokenMark{width:30px;height:30px}.rewardState{font-size:.69rem}.rewardHead .rewardAction{font-size:.76rem;padding:6px}}

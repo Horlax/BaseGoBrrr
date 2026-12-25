@@ -34,3 +34,13 @@ if(key){
  }
  console.log('Verified all',files.size,'token images in the built site')
 }
+
+if(!process.argv[2]){
+ const {rewardState}=await import('./src/reward-ui.js')
+ assert.deepEqual(rewardState(0n,18),{amount:'0',ready:false})
+ assert.deepEqual(rewardState(1n,18),{amount:'0.000000000000000001',ready:true})
+ assert.deepEqual(rewardState(1230000n,6),{amount:'1.23',ready:true})
+ assert.deepEqual(rewardState(1230000n,9),{amount:'0.00123',ready:true})
+ for(const v of [-1n,undefined,null,NaN])assert.throws(()=>rewardState(v,18))
+ console.log('PASS: claimability, empty and unavailable balances, EVM and SOL precision')
+}

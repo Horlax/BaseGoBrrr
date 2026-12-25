@@ -1,10 +1,11 @@
+import {rewardPanel} from './reward-ui.js'
 import {checkRouter,router,simulatePaid} from './paid-launch.js'
 import {launchArt} from './launch-art.js'
 import {baseCost,eth} from './base-cost.js'
 import {platformShare,tradeSplit,basePercent} from './revenue.js'
 import {walletOptions,WalletCheckError} from './wallet-check.js'
 import {planner} from './reserve.js'
-import {previewPair} from './asset-ui.js'
+import {assetLogo,stockLogo,previewPair,previewPairLabel} from './asset-ui.js'
 import {assetPicker,choice,pickWallet,stockRewardButton} from './chooser.js'
 import {isStock} from './pairs.js'
 import {bindPolicy} from './rules.js'
@@ -35,7 +36,10 @@ if(!direct)$('#initial p').textContent='Leave blank for a standard launch. An op
 $('footer a').href=explorer+'/address/'+factory
 if(key!=='base')$('.footnote').textContent='Powered by Clanker V5'
 const receiptLink=hash=>a('View transaction',explorer+'/tx/'+hash)
-function metrics(obj){const box=el('div',null,'metrics');for(const [k,v] of Object.entries(obj)){const row=el('div');row.append(el('span',k),el('strong',v));box.append(row)}return box}
+function metrics(obj){const box=el('div',null,'metrics');for(const [k,v] of Object.entries(obj)){const row=el('div'),val=el('strong',v)
+ if(k==='Network')val.replaceChildren(chainLabel(v,'span'))
+ if(k==='Pool'||k==='Curve')previewPairLabel(val,v)
+ row.append(el('span',k),val);box.append(row)}return box}
 function show(title,...nodes){content.replaceChildren(el('h2',title),...nodes);if(!modal.open)modal.showModal();modal.scrollTop=0}
 let timer,active,provider,account,p,submitting=false,routeId=0
 const message=e=>e?.code===4001||e?.cause?.code===4001?'Request declined in wallet.':String(e?.shortMessage||e?.message||'Could not reach '+network+'. Please try again.').slice(0,240)
@@ -430,34 +434,32 @@ async function details(value,id){
 }
 async function studio(){
  const h=$('#history'),r=$('#rewards'),owner=account
- h.replaceChildren(el('h2','Launch history'));r.replaceChildren(el('h2','Creator rewards'))
- if(direct&&eq(owner,EVM_TREASURY))r.append(el('p','Treasury · These balances include BaseGoBrrr’s share of eligible trading rewards plus any creator rewards for this wallet. Each claim pays the full balance for one currency.'))
- if(!owner){h.append(el('p','Connect a wallet to see your receipts.'),btn('Connect wallet',()=>connect()));r.append(el('p','Available reward balances will appear here.'));return}
+ h.replaceChildren(el('h2','Launch history'));r.replaceChildren()
+ const input=currency=>({rewardRecipient:owner,token:rewardTokens[currency]})
+ const load=currency=>sdk.availableRewards(input(currency))
+ const readReward=rewardPanel(r,{owner,connect:()=>connect(),load,precision:decimals,
+  note:direct&&eq(owner,EVM_TREASURY)?'Includes platform and creator rewards for this wallet. Claims cost gas.':'Clanker V5 rewards across your '+network+' launches. Claims cost gas.',
+  stock:s=>isStock(chain.id,s)?rewardTokens[s]:null,
+  claim:async(currency,refresh)=>{
+   try{
+    await ensureNetwork(owner,true)
+    const amount=await load(currency)
+    if(amount===0n){await refresh();return notify('No '+currency+' rewards left to claim.')}
+    const req={...await sdk.getClaimRewardsTransaction(input(currency)),account:owner}
+    await rpc.simulateContract(req)
+    if(account!==owner||location.hash!=='#studio')return
+    const summary=metrics({'Network':network,'Claimable':formatUnits(amount,decimals(currency))+' '+currency})
+    summary.lastChild.lastChild.prepend(isStock(chain.id,currency)?stockLogo(currency,rewardTokens[currency]):assetLogo(currency))
+    show('Claim '+currency+' rewards?',summary,el('p','Claim the entire current balance to your connected address. Check network gas in your wallet.'),el('code',owner),btn('Confirm in wallet',()=>send(owner,req),'primary'))
+   }catch(e){error(e)}
+  }
+ })
+ for(const s of Object.keys(quotes))readReward(s)
+ if(!owner)return h.append(el('p','Connect a wallet to see your receipts.'),btn('Connect wallet',()=>connect()))
+ if(key==='robinhood')r.append(stockRewardButton(readReward))
  const items=records(owner)
  if(!items.length)h.append(el('p','No saved launches for this wallet. Use the launch feed to look up an existing launch.'))
  for(const item of items)h.append(withArt(row(item.name,item.token?short(item.token):item.failed?'Reverted':item.archived?'Archived':'Unconfirmed',recordLink(item),...(item.failed?[]:[btn(item.token?'Open':'Check',()=>item.token?openToken(item.token):checkRecord(owner,item))])),item.token))
- r.append(el('p','Clanker V5 escrow totals for this address across all '+network+' launches. Claiming costs gas.'))
- const checked=new Set()
- function readReward(currency){
- if(checked.has(currency)||account!==owner)return
- checked.add(currency)
- const token=rewardTokens[currency]
- const input={rewardRecipient:owner,token},line=el('p','Reading '+currency+'…');r.append(line)
- sdk.availableRewards(input).then(value=>{
- const amount=formatUnits(value,decimals(currency))
- const claim=btn('Claim',async()=>{
- try{
- await ensureNetwork(owner,true)
- const req={...await sdk.getClaimRewardsTransaction(input),account:owner}
- await rpc.simulateContract(req)
- show('Claim '+currency+' rewards?',el('p','Claim all available '+currency+' to your connected address. Last balance: '+amount+' '+currency+'. Check gas in your wallet.'),el('code',owner),btn('Confirm in wallet',()=>send(owner,req),'primary'))
- }catch(e){error(e)}
- })
- line.replaceWith(row(isStock(chain.id,currency)?currency+' token':currency,amount,...(value>0n?[claim]:[])))
- }).catch(()=>line.replaceChildren(btn('Retry '+currency,()=>{line.remove();checked.delete(currency);readReward(currency)})))
- }
- for(const s of Object.keys(quotes))readReward(s)
- if(key==='robinhood')r.append(stockRewardButton(readReward))
 }
 let activePlan
 $('#planReserve').hidden=key!=='base'
