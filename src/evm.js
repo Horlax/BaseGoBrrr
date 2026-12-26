@@ -322,10 +322,15 @@ async function sendLaunch(owner,tx,quote,tokenName,required){
  if(!direct)checkQuote(quote)
  if(Number(tx.deadline)<Date.now()/1000+30)throw Error('Launch quote expired. Review again.')
  if(direct||tx.routed){
-  const request=direct?directRequest(tx.request,owner,chain,factory,quote):routedRequest
+  const request=direct?withBaseAttribution(directRequest(tx.request,owner,chain,factory,quote),chain.id):routedRequest
+  if(direct){
+   await rpc.call(request)
+   await ensureNetwork(owner,false)
+   if(Number(tx.deadline)<Date.now()/1000+30)throw Error('Launch quote expired. Review again.')
+  }
   show('Confirm '+network+' launch',el('p',direct?'One Clanker V5 transaction. BaseGoBrrr launch fee is $0. Check the contract, ETH amount and network gas before signing.':'One Multicall3 transaction includes the launch and the $0.20 equivalent. Check the amount and network gas before signing.'),el('code',request.to))
   asked=true
-  const hash=await wallet.sendTransaction(withBaseAttribution(request,chain.id))
+  const hash=await wallet.sendTransaction(request)
   if(!/^0x[a-f0-9]{64}$/i.test(hash))throw Error('Wallet returned no valid transaction hash.')
   item={hash,name:tokenName,expected:tx.expectedAddress,pending:true,platformFee:direct?'0':formatUnits(quote.amount,chain.nativeCurrency.decimals),routed:!!tx.routed}
   remember(owner,item)
@@ -375,8 +380,10 @@ async function send(owner,request){
  await rpc.simulateContract(request)
  await ensureNetwork(owner,false)
  const wallet=walletFor(owner)
+ const claim=withBaseAttribution({account:owner,chain,to:request.address,value:request.value??0n,data:encodeFunctionData(request)},chain.id)
+ if(direct){await rpc.call(claim);await ensureNetwork(owner,false)}
  sent=true
- hash=await wallet.sendTransaction({account:owner,chain,to:request.address,value:request.value??0n,data:encodeFunctionData(request)})
+ hash=await wallet.sendTransaction(claim)
  show('Submitted to '+network,receiptLink(hash),el('p','Waiting for confirmation. Do not submit again.'))
  const result=await rpc.waitForTransactionReceipt({hash,timeout:100000})
  if(result.status!=='success')throw Error('Claim reverted. Check the receipt.')
