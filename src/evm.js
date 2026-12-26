@@ -20,6 +20,7 @@ import {chainLabel} from './chain-ui.js'
 import {checkQuoteToken,rewardTokens,decimals,policy,config,prepare,addresses,factory,quotes,rpc,sdk,launchLog,identity,recent} from './protocol.js'
 import {getAddress,isAddress,isAddressEqual,formatEther,formatUnits,createWalletClient,custom,encodeFunctionData} from 'viem'
 import {chain,key,name as network,unit} from './networks.js'
+import {withBaseAttribution} from './builder-code.js'
 const direct=directLaunch(chain.id)
 const explorer=chain.blockExplorers.default.url
 const draftKey=key==='base'?'lift-draft':'lift-draft:'+key
@@ -324,7 +325,7 @@ async function sendLaunch(owner,tx,quote,tokenName,required){
   const request=direct?directRequest(tx.request,owner,chain,factory,quote):routedRequest
   show('Confirm '+network+' launch',el('p',direct?'One Clanker V5 transaction. BaseGoBrrr launch fee is $0. Check the contract, ETH amount and network gas before signing.':'One Multicall3 transaction includes the launch and the $0.20 equivalent. Check the amount and network gas before signing.'),el('code',request.to))
   asked=true
-  const hash=await wallet.sendTransaction(request)
+  const hash=await wallet.sendTransaction(withBaseAttribution(request,chain.id))
   if(!/^0x[a-f0-9]{64}$/i.test(hash))throw Error('Wallet returned no valid transaction hash.')
   item={hash,name:tokenName,expected:tx.expectedAddress,pending:true,platformFee:direct?'0':formatUnits(quote.amount,chain.nativeCurrency.decimals),routed:!!tx.routed}
   remember(owner,item)
