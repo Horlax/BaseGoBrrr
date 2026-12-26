@@ -1,5 +1,6 @@
-import {createPublicClient,createWalletClient,http,custom,erc20Abi,zeroAddress,getAddress,formatUnits,fallback} from 'viem'
+import {createPublicClient,createWalletClient,http,custom,erc20Abi,zeroAddress,getAddress,formatUnits,fallback,encodeFunctionData} from 'viem'
 import {routers,verifyRoute,getJSON,check,same} from './trade-checks.js'
+import {withBaseAttribution} from './builder-code.js'
 
 export function adapter(n,c){
  const {chain}=n,id=chain.id,token=getAddress(c.addr),router=routers[id]
@@ -40,11 +41,17 @@ export function adapter(n,c){
  if(approval){
  const {request}=await rpc.simulateContract({account:owner,address:q.input,abi:erc20Abi,functionName:'approve',args:[router,amount]})
  await verify()
- hash=await wallet.writeContract(request)
- }else{
- await rpc.call(tx)
+ if(id===8453){
+ const approvalTx=withBaseAttribution({account:owner,chain,to:request.address,value:request.value??0n,data:encodeFunctionData(request)},id)
+ await rpc.call(approvalTx)
  await verify()
- hash=await wallet.sendTransaction(tx)
+ hash=await wallet.sendTransaction(approvalTx)
+ }else hash=await wallet.writeContract(request)
+ }else{
+ const swapTx=withBaseAttribution(tx,id)
+ await rpc.call(swapTx)
+ await verify()
+ hash=await wallet.sendTransaction(swapTx)
  }
  submitted(hash)
  const receipt=await rpc.waitForTransactionReceipt({hash,timeout:100000})
