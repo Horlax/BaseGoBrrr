@@ -7,6 +7,6 @@ const bytes = hex(BUILDER_CODE)
 export const DATA_SUFFIX = '0x' + bytes + (bytes.length / 2).toString(16).padStart(2, '0') + '00' + MARKER
 export function withBaseAttribution(request, chainId) {
   if (chainId !== 8453) return request
-  if (typeof request.data !== 'string' || !/^0x[0-9a-f]*$/i.test(request.data)) throw Error('Invalid Base transaction calldata')
+  if (typeof request.data !== 'string' || !/^0x(?:[0-9a-f]{2})*$/i.test(request.data)) throw Error('Invalid Base transaction calldata')
   return {...request, data: request.data + DATA_SUFFIX.slice(2)}
 }
